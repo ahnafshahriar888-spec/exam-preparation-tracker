@@ -146,7 +146,7 @@ footer{text-align:center;color:var(--muted);padding:22px 10px;font-size:14px}
  </section>
 </div>
 <footer>Exam Preparation Tracker · Created by <b>Ahnaf Shahriar</b> · Notre Dame College, Dhaka<br>
-<button id="creatorBtn2">About the Creator</button></footer>
+<button id="creatorBtn2">About the Creator</button> <a href="https://gamma.app/docs/-8653kwrj8mm5yox" target="_blank"><button>🌐 Creator's Portfolio</button></a></footer>
 <div id="focusMode" class="hidden"><div>🎧 Focus Mode</div><div class="big" id="focusTimer">25:00</div>
 <div id="focusQuote" style="max-width:420px"></div>
 <div class="row"><button id="focusStart" class="primary">Start / Pause</button><button id="focusExit">Exit focus</button></div></div>
@@ -156,7 +156,8 @@ footer{text-align:center;color:var(--muted);padding:22px 10px;font-size:14px}
 Dream: University of Dhaka. Interested in technology, AI, design and building useful tools for students.<br>
 Motto: <i>“Consistency matters more than temporary motivation.”</i><br>
 This tracker is free for every student — if it helps you, share it with a friend. 🤝</p>
-<div class="row"><a href="https://github.com/ahnafshahriar888-spec" target="_blank"><button class="primary">GitHub profile</button></a>
+<div class="row"><a href="https://gamma.app/docs/-8653kwrj8mm5yox" target="_blank"><button class="primary">🌐 My Portfolio</button></a>
+<a href="https://github.com/ahnafshahriar888-spec" target="_blank"><button>GitHub profile</button></a>
 <button id="creatorClose">Close</button></div></div></div>
 <nav>
  <button data-page="home" class="active">🏠<br>Home</button>
@@ -172,7 +173,7 @@ async function hash(t){const b=await crypto.subtle.digest("SHA-256",new TextEnco
 let users=JSON.parse(localStorage.getItem("etUsers")||"{}"),session=localStorage.getItem("etSession")||"",mode="login",db=null;
 function blank(){return{exams:[],subjects:[],topics:[],stages:["Understand","Memorize","Practice","Revise"],days:[],xp:0,profile:{},questClaimed:""}}
 function load(){db=JSON.parse(localStorage.getItem("etData:"+session)||"null")||blank()}
-function save(){localStorage.setItem("etData:"+session,JSON.stringify(db));render()}
+function save(){try{localStorage.setItem("etData:"+session,JSON.stringify(db))}catch(e){alert("Could not save — storage is full. Try a smaller photo or export a backup and reset.")}render()}
 function studyToday(xp){const t=today();if(!db.days.includes(t))db.days.push(t);db.xp+=xp}
 function streaks(){const set=new Set(db.days);let cur=0,d=new Date();
  if(!set.has(today()))d.setDate(d.getDate()-1);
@@ -265,7 +266,7 @@ function renderExtra(){const q=quest();questText.textContent=q.text+(db.questCla
  const pf=db.profile||{};pfClass.value=pf.cls||"";pfGoal.value=pf.goal||"";pfWeak.value=pf.weak||"";pfMins.value=pf.mins||"";
  hello.textContent="Hi, "+(users[session]?.name||"Guest")+" 👋 "+(pf.goal?"Goal: "+pf.goal+". ":"")+QUOTES[new Date().getDate()%QUOTES.length]}
 questBtn.onclick=()=>{db.questClaimed=today();db.xp+=30;confetti();save()};
-pfSave.onclick=()=>{db.profile={cls:pfClass.value.trim(),goal:pfGoal.value.trim(),weak:pfWeak.value.trim(),mins:pfMins.value};
+pfSave.onclick=()=>{db.profile={...(db.profile||{}),cls:pfClass.value.trim(),goal:pfGoal.value.trim(),weak:pfWeak.value.trim(),mins:pfMins.value};
  if(db.profile.weak&&!db.subjects.includes(db.profile.weak))db.subjects.push(db.profile.weak);
  pfMsg.textContent="Saved — your coach will use this. ✅";save()};
 coachBtn.onclick=async()=>{coachBtn.disabled=true;coachText.textContent="Your coach is thinking… 🤔";
@@ -286,8 +287,12 @@ const _render=render;render=function(){_render();if(db)renderExtra()};
 const GROUPS={"Science":["Bangla","English","ICT","Physics","Chemistry","Biology","Higher Mathematics"],
 "Arts / Humanities":["Bangla","English","ICT","Economics","Civics & Good Governance","Logic","Geography","History","Psychology","Social Work"],
 "Commerce":["Bangla","English","ICT","Accounting","Finance, Banking & Insurance","Business Organization & Management","Marketing","Statistics"]};
-photoInput.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
- r.onload=()=>{db.profile.photo=r.result;save()};r.readAsDataURL(f)};
+photoInput.onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image(),url=URL.createObjectURL(f);
+ img.onload=()=>{const c=document.createElement("canvas"),m=256,sc=Math.min(1,m/Math.max(img.width,img.height));
+ c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+ c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+ db.profile=db.profile||{};db.profile.photo=c.toDataURL("image/jpeg",0.82);save();alert("Photo saved ✅")};
+ img.onerror=()=>alert("That image could not be loaded. Try another photo.");img.src=url};
 pfGroupBtn.onclick=()=>{const g=pfGroup.value;if(!g){pfGroupMsg.textContent="Select your group first.";return}
  db.profile={...db.profile,inst:pfInst.value.trim(),cls:pfClass2.value.trim()||db.profile.cls,roll:pfRoll.value.trim(),section:pfSection.value.trim(),group:g};
  let added=0;GROUPS[g].forEach(sub=>{if(!db.subjects.includes(sub)){db.subjects.push(sub);added++}});
@@ -306,6 +311,8 @@ askBtn.onclick=async()=>{const q=askInput.value.trim();if(!q)return;
  catch{askOut.textContent="Could not reach the AI right now. Check your internet and try again."}
  askBtn.disabled=false};
 proBtn.onclick=()=>{proMsg.textContent="Pro payments are launching soon. For early access, contact the creator: Ahnaf Shahriar (GitHub: ahnafshahriar888-spec)."};
+["pfInst","pfClass2","pfRoll","pfSection"].forEach(id=>$(id).addEventListener("change",()=>{
+ db.profile={...(db.profile||{}),inst:pfInst.value.trim(),cls:pfClass2.value.trim(),roll:pfRoll.value.trim(),section:pfSection.value.trim()};save()}));
 creatorBtn.onclick=creatorBtn2.onclick=()=>creatorModal.classList.remove("hidden");
 creatorClose.onclick=()=>creatorModal.classList.add("hidden");
 // --- Breathing exercise
@@ -324,7 +331,8 @@ const _re=renderExtra;renderExtra=function(){_re();const pf=db.profile||{};
  studentName.textContent=users[session]?.name||"Guest Student";
  studentInfo.textContent=[pf.inst,pf.cls,pf.group,pf.roll?"Roll "+pf.roll:"",pf.section?"Section "+pf.section:""].filter(Boolean).join(" · ")||"Add your details in Profile";
  if(pf.photo)avatarImg.src=pf.photo;
- pfInst.value=pf.inst||"";pfClass2.value=pf.cls||"";pfRoll.value=pf.roll||"";pfSection.value=pf.section||"";pfGroup.value=pf.group||"";
+ [["pfInst",pf.inst],["pfClass2",pf.cls],["pfRoll",pf.roll],["pfSection",pf.section]].forEach(([id,v])=>{if(document.activeElement!==$(id))$(id).value=v||""});
+ if(document.activeElement!==pfGroup)pfGroup.value=pf.group||"";
  aiLeftText()};
 
 if(session&&(session==="guest"||users[session]))showApp();

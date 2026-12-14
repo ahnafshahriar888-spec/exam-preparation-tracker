@@ -53,6 +53,6 @@ Found a bug or have an idea? Open an issue — I'd love to hear it. See [CONTRIB
 
 ---
 
-Built by **Ahnaf Shahriar** · Notre Dame College, Dhaka · Dream: University of Dhaka
+Built by **Ahnaf Shahriar** · Notre Dame College, Dhaka · Dream: University of Dhaka · [Portfolio](https://gamma.app/docs/-8653kwrj8mm5yox) · [GitHub](https://github.com/ahnafshahriar888-spec)
 
 > Consistency matters more than temporary motivation.
