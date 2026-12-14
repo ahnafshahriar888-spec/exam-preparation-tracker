@@ -38,11 +38,29 @@ section.page{display:none}section.page.active{display:block}
 .modal .box{background:var(--card);color:var(--text);border-radius:18px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:20px}
 .plan{border:2px solid var(--line);border-radius:16px;padding:16px;flex:1;min-width:200px}.plan.pro{border-color:#f59e0b}
 footer{text-align:center;color:var(--muted);padding:22px 10px;font-size:14px}
+
+/* Glass + gentle motion */
+body{background:radial-gradient(600px 400px at 10% -5%,rgba(249,115,22,.35),transparent 60%),radial-gradient(700px 500px at 110% 10%,rgba(59,130,246,.30),transparent 60%),radial-gradient(500px 400px at 50% 115%,rgba(168,85,247,.25),transparent 60%),var(--bg);background-attachment:fixed}
+body.light{background:radial-gradient(600px 400px at 10% -5%,rgba(251,191,36,.45),transparent 60%),radial-gradient(700px 500px at 110% 10%,rgba(96,165,250,.35),transparent 60%),#f8fafc;background-attachment:fixed}
+.card{background:color-mix(in srgb,var(--card) 72%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(0,0,0,.18)}
+nav{background:color-mix(in srgb,var(--card) 78%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+button{transition:transform .15s ease,background .2s ease}button:active{transform:scale(.96)}
+@media(hover:hover){button:hover{transform:translateY(-1px)}.card{transition:transform .2s ease}.card:hover{transform:translateY(-2px)}}
+section.page.active{animation:pageIn .35s ease both}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero{animation:pageIn .5s ease both;box-shadow:0 14px 36px rgba(239,68,68,.28)}
+#auth .card{border-radius:24px;padding:22px}
+.authHero{text-align:center;padding:18px 6px 4px}.authHero .logo{font-size:54px;animation:floaty 3s ease-in-out infinite;display:inline-block}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.feat{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 
 <div id="auth">
- <h1>📚 Exam Preparation Tracker</h1>
- <p class="sub">Your exams, subjects, topics and study streak — in one student-friendly place. Create a free account to keep your own tracker on this device.</p>
+ <div class="authHero"><span class="logo">📚</span>
+ <h1>Exam Preparation Tracker</h1>
+ <p class="sub">Your exams, subjects, topics and study streak — in one student-friendly place.</p>
+ <div class="feat"><span class="chip">🔥 Study streak</span><span class="chip">🤖 AI Coach</span><span class="chip">🎯 Daily quests</span><span class="chip">🍅 Focus mode</span></div></div>
  <div class="card">
   <div class="row"><button id="tabLogin" class="primary">Log in</button><button id="tabSignup">Create account</button></div>
   <div class="row hidden" id="nameRow"><input id="authName" placeholder="Your name" autocomplete="name"></div>
@@ -54,7 +72,7 @@ footer{text-align:center;color:var(--muted);padding:22px 10px;font-size:14px}
    <div class="row"><input id="fpEmail" type="email" placeholder="Account email"></div>
    <div class="row"><input id="fpKey" placeholder="Recovery key (if you have one)"></div>
    <div class="row"><input id="fpNew" type="password" placeholder="New password"><button id="fpShow" type="button">👁️</button></div>
-   <div class="row"><button id="fpBtn" class="primary" style="flex:1">Reset password</button></div>
+   <div class="row"><button id="fpBtn" class="primary" style="flex:1">Reset password</button><button id="fpClose" type="button">Cancel</button></div>
    <p class="sub" id="fpMsg"></p></div>
   <div class="row"><button id="authBtn" class="primary" style="flex:1">Log in</button></div>
   <div class="row"><button id="guestBtn" style="flex:1">Continue as guest</button></div>
@@ -65,11 +83,11 @@ footer{text-align:center;color:var(--muted);padding:22px 10px;font-size:14px}
 
 <div id="app" class="hidden"><div class="wrap">
  <div class="row" style="justify-content:space-between"><h1>📚 Exam Tracker</h1>
- <span><button id="themeBtn">🌙</button> <button id="logoutBtn">Log out</button></span></div>
+ <span><button id="soundBtn" title="Sound on/off">🔊</button> <button id="themeBtn">🌙</button> <button id="logoutBtn">Log out</button></span></div>
  <div class="sub" id="hello"></div>
 
  <section class="page active" id="page-home">
-  <div class="card"><div class="row" style="margin:0"><img id="avatarImg" class="avatar" alt="Student photo">
+  <div class="card"><div class="row" style="margin:0"><img id="avatarImg" class="avatar" alt="Student photo" src="icon.svg">
    <span><b id="studentName" style="font-size:20px">Student</b><br><span class="sub" id="studentInfo">Add your details in Profile</span><br>
    <label class="sub">📷 Change photo <input id="photoInput" type="file" accept="image/*" hidden></label></span></div></div>
   <div class="hero"><div>⏳ Next exam</div><div class="big" id="nextName">No exam added yet</div><div id="countdown">Add your first exam in the Exams tab.</div></div>
@@ -113,6 +131,7 @@ footer{text-align:center;color:var(--muted);padding:22px 10px;font-size:14px}
  <section class="page" id="page-topics">
   <h2>📖 Subjects &amp; Topics</h2>
   <div class="row"><input id="subjectName" placeholder="New subject (e.g. Biology)"><button id="addSubject" class="primary">+ Subject</button></div>
+  <div class="row" id="subjectChips"></div>
   <div class="row"><select id="topicSubject"></select><input id="topicName" placeholder="New topic (e.g. Chapter 3)"><button id="addTopic" class="primary">+ Topic</button></div>
   <div class="row"><input id="search" placeholder="🔎 Search topics"><select id="filter"><option value="">All subjects</option></select></div>
   <div class="row"><span class="sub">Study stages:</span><input id="stageName" placeholder="New stage (e.g. Mock Test)"><button id="addStage">+ Stage</button></div>
@@ -134,7 +153,8 @@ footer{text-align:center;color:var(--muted);padding:22px 10px;font-size:14px}
    <div class="row"><button id="pfSave" class="primary">Save my profile</button><span class="sub" id="pfMsg"></span></div></div>
   <div class="card"><b>🎓 Student details</b>
    <div class="row"><input id="pfInst" placeholder="School / College / University name"></div>
-   <div class="row"><input id="pfClass2" placeholder="Class (e.g. HSC 2028 / Class 10)"><input id="pfRoll" placeholder="Roll"><input id="pfSection" placeholder="Section"></div></div>
+   <div class="row"><input id="pfClass2" placeholder="Class (e.g. HSC 2028 / Class 10)"><input id="pfRoll" placeholder="Roll"><input id="pfSection" placeholder="Section"></div>
+   <p class="sub">✏️ Details save automatically as you type.</p></div>
   <div class="card"><b>📚 Select your subjects</b>
    <p class="sub">Like Chorcha: pick your level and group first — then choose only <b>your</b> subjects. Not everyone has every subject!</p>
    <div class="row"><select id="pfLevel"><option value="">Select level</option><option>School (Class 8-10)</option><option>SSC</option><option>HSC</option><option>University Admission</option><option>BCS / Job</option></select>
@@ -143,9 +163,9 @@ footer{text-align:center;color:var(--muted);padding:22px 10px;font-size:14px}
    <div class="row"><button id="pfGroupBtn" class="primary">Save my subjects</button></div>
    <p class="sub" id="pfGroupMsg">Compulsory subjects are added for everyone. Choose 3 main subjects + 1 separate 4th subject.</p></div>
   <div class="card"><b>💎 Plans</b><div class="row" style="align-items:stretch">
-   <div class="plan"><b>Free</b><ul class="sub" style="line-height:1.8"><li>Unlimited subjects &amp; topics</li><li>Streak, XP, badges, quests</li><li>AI Coach + Ask AI: 10/day</li><li>Focus timer &amp; relaxation</li></ul><b>৳0 forever</b></div>
+   <div class="plan"><b>Free</b><ul class="sub" style="line-height:1.8"><li>Unlimited subjects &amp; topics</li><li>Streak, XP, badges, quests</li><li>AI Coach + Ask AI: 10/day</li><li>Focus timer &amp; relaxation</li></ul><b>Free forever</b></div>
    <div class="plan pro"><b>⭐ Pro</b><ul class="sub" style="line-height:1.8"><li>Unlimited AI Coach &amp; Ask AI</li><li>Advanced stats &amp; weak-topic analysis</li><li>Custom themes</li><li>Leaderboard with friends (soon)</li><li>Priority feature requests</li></ul>
-   <b>৳99/month</b><div class="row"><button id="proBtn" class="primary">Upgrade to Pro</button></div><p class="sub" id="proMsg"></p></div>
+   <b>Tk 99/month</b><div class="row"><button id="proBtn" class="primary">Upgrade to Pro</button></div><p class="sub" id="proMsg"></p></div>
   </div></div>
   <div class="card"><b>👨‍💻 About the Creator</b>
    <p class="sub">Made with ❤️ by <b>Ahnaf Shahriar</b> for students everywhere.</p>
@@ -208,10 +228,11 @@ authBtn.onclick=async()=>{const email=authEmail.value.trim().toLowerCase(),pass=
  else if(!users[email]||users[email].hash!==h){authMsg.textContent="Wrong email or password.";return}
  session=email;localStorage.setItem("etSession",session);showApp()};
 
-showPass.onclick=()=>{authPass.type=authPass.type==="password"?"text":"password";showPass.textContent=authPass.type==="password"?"👁️":"🙈"};
+showPass.onclick=()=>{authPass.type=authPass.type==="password"?"text":"password";showPass.textContent=authPass.type==="password"?"👁️":"🙈";showPass.title=authPass.type==="password"?"Show password":"Hide password"};
 fpShow.onclick=()=>{fpNew.type=fpNew.type==="password"?"text":"password";fpShow.textContent=fpNew.type==="password"?"👁️":"🙈"};
-forgotBtn.onclick=()=>forgotBox.classList.toggle("hidden");
+forgotBtn.onclick=()=>forgotBox.classList.toggle("hidden");fpClose.onclick=()=>forgotBox.classList.add("hidden");
 fpBtn.onclick=async()=>{const email=fpEmail.value.trim().toLowerCase(),np=fpNew.value;
+ if(!email){fpMsg.textContent="Enter your account email first.";return}
  if(!users[email]){fpMsg.textContent="No account found with this email on this device.";return}
  if(np.length<4){fpMsg.textContent="New password must be at least 4 characters.";return}
  if(users[email].recovery){const kh=await hash("recovery:"+fpKey.value.trim().toUpperCase());
@@ -220,15 +241,18 @@ fpBtn.onclick=async()=>{const email=fpEmail.value.trim().toLowerCase(),np=fpNew.
  fpMsg.textContent="Password reset ✅ Now log in with your new password.";authEmail.value=email;forgotBox.classList.add("hidden")};
 guestBtn.onclick=()=>{session="guest";localStorage.setItem("etSession",session);showApp()};
 logoutBtn.onclick=()=>{localStorage.removeItem("etSession");location.reload()};
-themeBtn.onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("etTheme",document.body.className)};
-if(localStorage.getItem("etTheme")==="light")document.body.classList.add("light");
+themeBtn.onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("etTheme",document.body.className);
+ themeBtn.textContent=document.body.classList.contains("light")?"☀️":"🌙"};
+if(localStorage.getItem("etTheme")==="light"){document.body.classList.add("light");themeBtn.textContent="☀️"}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));
- document.querySelectorAll("section.page").forEach(s=>s.classList.toggle("active",s.id==="page-"+b.dataset.page));window.scrollTo(0,0)});
+ document.querySelectorAll("section.page").forEach(s=>s.classList.toggle("active",s.id==="page-"+b.dataset.page));
+ localStorage.setItem("etTab",b.dataset.page);window.scrollTo(0,0)});
+const lastTab=localStorage.getItem("etTab");if(lastTab)document.querySelector(`nav button[data-page="${lastTab}"]`)?.click();
 function render(){if(!db)return;
  const now=new Date(),up=db.exams.map(e=>({...e,d:new Date(e.at)-now})).filter(e=>e.d>0).sort((a,b)=>a.d-b.d)[0];
  if(up){nextName.textContent=up.name;const m=Math.floor(up.d/60000);
-  countdown.textContent=`${Math.floor(m/1440)} days ${Math.floor(m%1440/60)} hours ${m%60} minutes left · ${new Date(up.at).toLocaleString()}`}
+  countdown.textContent=`${Math.floor(m/1440)} days ${Math.floor(m%1440/60)} hours ${m%60} minutes left · ${new Date(up.at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})}`}
  else{nextName.textContent=db.exams.length?"All exams done 🎉":"No exam added yet";countdown.textContent="Add your next exam in the Exams tab."}
  const st=streaks();streak.textContent=st.cur+" 🔥";bestStreak.textContent=st.best;
  xp.textContent=db.xp+" XP";level.textContent="Level "+(Math.floor(db.xp/100)+1);
@@ -239,7 +263,8 @@ function render(){if(!db)return;
   return`<div class="day ${db.days.includes(key)?"done":""} ${key===today()?"today":""}">${names[d.getDay()]}<i>${db.days.includes(key)?"🔥":d.getDate()}</i></div>`}).join("");
  examList.innerHTML=db.exams.length?"":'<div class="empty">No exams yet.</div>';
  [...db.exams].sort((a,b)=>new Date(a.at)-new Date(b.at)).forEach(e=>{const i=db.exams.indexOf(e),d=document.createElement("div");d.className="card";
-  d.innerHTML=`<div class="topic"><b>${esc(e.name)}</b><span class="sub">${new Date(e.at).toLocaleString()}</span><button class="danger" onclick="delExam(${i})">Delete</button></div>`;examList.appendChild(d)});
+  d.innerHTML=`<div class="topic"><b>${esc(e.name)}</b><span class="sub">${new Date(e.at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})}</span><button class="danger" onclick="delExam(${i})">Delete</button></div>`;examList.appendChild(d)});
+ subjectChips.innerHTML=db.subjects.map(sub=>`<span class="chip">${esc(sub)}${sub===db.fourthSubject?" ⭐4th":""} <a href="#" onclick="delSubject('${esc(sub).replaceAll("'","\\'")}');return false" style="color:#f87171;text-decoration:none">✕</a></span>`).join("");
  const keepF=filter.value,keepT=topicSubject.value;
  filter.innerHTML='<option value="">All subjects</option>'+db.subjects.map(s=>`<option>${esc(s)}</option>`).join("");
  topicSubject.innerHTML=db.subjects.map(s=>`<option>${esc(s)}</option>`).join("");
@@ -251,21 +276,31 @@ function render(){if(!db)return;
   const dn=ts.reduce((a,t)=>a+db.stages.filter(x=>t.done[x]).length,0),tt=ts.length*db.stages.length,pp=tt?Math.round(dn/tt*100):0;
   return`<div class="row"><span style="min-width:110px">${esc(s)}${s===db.fourthSubject?" ⭐4th":""}</span><div class="bar"><i style="width:${pp}%"></i></div><span>${pp}%</span></div>`}).join("");
  const f=filter.value,q=search.value.toLowerCase(),shown=db.topics.filter(t=>(!f||t.subject===f)&&t.title.toLowerCase().includes(q));
- topicList.innerHTML=shown.length?"":'<div class="empty">No topics yet — add a subject, then add topics under it.</div>';
+ topicList.innerHTML=shown.length?"":(db.topics.length?'<div class="empty">No topics match your search/filter.</div>':'<div class="empty">No topics yet — add a subject, then add topics under it.</div>');
  [...shown].sort((a,b)=>b.weak-a.weak).forEach(t=>{const i=db.topics.indexOf(t),d=document.createElement("div");d.className="card";
   d.innerHTML=`<div class="topic"><span><span class="chip">${esc(t.subject)}</span> <b>${esc(t.title)}</b></span><span>
   ${db.stages.map(s=>`<button class="${t.done[s]?'on':''}" onclick="tog(${i},'${esc(s).replaceAll("'","\\'")}')">${esc(s)}</button>`).join(" ")}
   <button class="weak ${t.weak?'on':''}" onclick="weak(${i})">Weak</button><button class="danger" onclick="delTopic(${i})">Delete</button></span></div>
   <input class="note" placeholder="Notes..." value="${esc(t.note||"")}" onchange="note(${i},this.value)">`;topicList.appendChild(d)})}
-function tog(i,s){const on=!db.topics[i].done[s];db.topics[i].done[s]=on;if(on)studyToday(10);save()}
+function tog(i,s){const on=!db.topics[i].done[s];db.topics[i].done[s]=on;
+ if(on){studyToday(10);if(db.actionLog?.date!==today())db.actionLog={date:today(),count:0,weakFixed:0,addedTopic:0};
+ db.actionLog.count++;if(db.topics[i].weak)db.actionLog.weakFixed++}save()}
 function weak(i){db.topics[i].weak=!db.topics[i].weak;save()}function note(i,v){db.topics[i].note=v;save()}
+function delSubject(sub){if(!confirm("Remove subject "+sub+"? Its topics will also be removed."))return;
+ db.subjects=db.subjects.filter(x=>x!==sub);db.topics=db.topics.filter(t=>t.subject!==sub);
+ if(db.fourthSubject===sub)db.fourthSubject="";save()}
 function delExam(i){db.exams.splice(i,1);save()}function delTopic(i){db.topics.splice(i,1);save()}
 function delStage(i){db.topics.forEach(t=>delete t.done[db.stages[i]]);db.stages.splice(i,1);save()}
 checkin.onclick=()=>{const fresh=!db.days.includes(today());studyToday(fresh?20:0);save();if(fresh)confetti()};
 addExam.onclick=()=>{if(examName.value.trim()&&examDate.value){db.exams.push({name:examName.value.trim(),at:examDate.value});examName.value="";examDate.value="";save()}else alert("Enter an exam name and date/time.")};
-addSubject.onclick=()=>{const s=subjectName.value.trim();if(s&&!db.subjects.includes(s)){db.subjects.push(s);subjectName.value="";save()}};
+addSubject.onclick=()=>{const s=subjectName.value.trim();
+ if(!s){alert("Type a subject name first.");return}
+ if(db.subjects.includes(s)){alert(s+" is already in your subjects.");return}
+ db.subjects.push(s);subjectName.value="";save()};
 addTopic.onclick=()=>{if(!db.subjects.length){alert("Add a subject first.");return}
- if(topicName.value.trim()){db.topics.push({subject:topicSubject.value,title:topicName.value.trim(),done:{},weak:false,note:""});topicName.value="";save()}};
+ if(!topicName.value.trim()){alert("Type a topic name first.");return}if(topicName.value.trim()){db.topics.push({subject:topicSubject.value,title:topicName.value.trim(),done:{},weak:false,note:""});topicName.value="";
+ if(db.actionLog?.date!==today())db.actionLog={date:today(),count:0,weakFixed:0,addedTopic:0};
+ db.actionLog.addedTopic=(db.actionLog.addedTopic||0)+1;studyToday(5);save()}};
 addStage.onclick=()=>{const s=stageName.value.trim();if(s&&!db.stages.includes(s)){db.stages.push(s);stageName.value="";save()}};
 filter.onchange=render;search.oninput=render;
 exportBtn.onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.download="exam-tracker-backup.json";a.click()};
@@ -280,22 +315,22 @@ function confetti(){const c=document.createElement("canvas");c.style.cssText="po
  c.width=innerWidth;c.height=innerHeight;const x=c.getContext("2d"),ps=[...Array(90)].map(()=>({x:Math.random()*c.width,y:-20-Math.random()*200,v:2+Math.random()*3,s:5+Math.random()*7,col:["#f59e0b","#ef4444","#22c55e","#3b82f6","#a855f7"][Math.floor(Math.random()*5)]}));
  let t=0;(function anim(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;x.fillStyle=p.col;x.fillRect(p.x,p.y,p.s,p.s*0.6)});if(++t<110)requestAnimationFrame(anim);else c.remove()})()}
 const QUOTES=["Consistency matters more than temporary motivation.","Small steps every day beat one big panic before the exam.","You do not have to be perfect today. Just do not break the chain.","Future you is watching. Make them proud.","One topic now = one less worry tonight."];
-function quest(){const weak=db.topics.filter(t=>t.weak).length;
- if(weak)return{text:`Fix 1 weak topic today (${weak} waiting). Reward: +30 XP`,ok:db.days.includes(today())};
- if(!db.topics.length)return{text:"Add your first subject and topic. Reward: +30 XP",ok:false};
- return{text:"Complete any 2 study stages today. Reward: +30 XP",ok:db.days.includes(today())}}
+function quest(){const weak=db.topics.filter(t=>t.weak).length,log=db.actionLog?.date===today()?db.actionLog:{count:0,weakFixed:0};
+ if(weak)return{text:`Study 1 weak topic today (${weak} waiting, ${log.weakFixed}/1 done). Reward: +30 XP`,ok:log.weakFixed>=1};
+ if(!db.topics.length)return{text:"Add your first topic today. Reward: +30 XP",ok:log.addedTopic>=1};
+ return{text:`Complete 2 study stages today (${Math.min(log.count,2)}/2 done). Reward: +30 XP`,ok:log.count>=2}}
 function renderExtra(){const q=quest();questText.textContent=q.text+(db.questClaimed===today()?" — claimed ✅":"");
  questBtn.disabled=db.questClaimed===today()||!q.ok;questBtn.textContent=db.questClaimed===today()?"Reward claimed 🎉":"Claim +30 XP";
  const st=streaks(),done=db.topics.filter(t=>db.stages.every(s=>t.done[s])).length;
- const B=[["🌱 First step",db.topics.length>0],["🔥 3-day streak",st.best>=3],["🔥🔥 7-day streak",st.best>=7],["⭐ 100 XP",db.xp>=100],["🏆 500 XP",db.xp>=500],["✅ Topic finisher",done>=1],["📚 10 topics",db.topics.length>=10],["🗓️ Exam planner",db.exams.length>0]];
+ const B=[["🌱 First step",db.topics.length>0],["🔥 Day 1 streak",st.best>=1],["🔥 3-day streak",st.best>=3],["🔥🔥 7-day streak",st.best>=7],["⭐ 100 XP",db.xp>=100],["🏆 500 XP",db.xp>=500],["✅ Topic finisher",done>=1],["📚 10 topics",db.topics.length>=10],["🗓️ Exam planner",db.exams.length>0]];
  badges.innerHTML=B.map(b=>`<span class="chip" style="${b[1]?"background:#f59e0b;color:#fff":"opacity:.45"}">${b[0]}</span>`).join("");
  const pf=db.profile||{};pfClass.value=pf.cls||"";pfGoal.value=pf.goal||"";pfWeak.value=pf.weak||"";pfMins.value=pf.mins||"";
  hello.textContent="Hi, "+(users[session]?.name||"Guest")+" 👋 "+(pf.goal?"Goal: "+pf.goal+". ":"")+QUOTES[new Date().getDate()%QUOTES.length]}
 questBtn.onclick=()=>{db.questClaimed=today();db.xp+=30;confetti();save()};
 pfSave.onclick=()=>{db.profile={...(db.profile||{}),cls:pfClass.value.trim(),goal:pfGoal.value.trim(),weak:pfWeak.value.trim(),mins:pfMins.value};
- if(db.profile.weak&&!db.subjects.includes(db.profile.weak))db.subjects.push(db.profile.weak);
  pfMsg.textContent="Saved — your coach will use this. ✅";save()};
-coachBtn.onclick=async()=>{coachBtn.disabled=true;coachText.textContent="Your coach is thinking… 🤔";
+coachBtn.onclick=async()=>{if(!aiUse()){coachText.textContent="Daily free AI limit reached (10/day). Upgrade to Pro for unlimited AI, or come back tomorrow. ⭐";save();return}
+ save();coachBtn.disabled=true;coachText.textContent="Your coach is thinking… 🤔";
  const st=streaks(),weak=db.topics.filter(t=>t.weak).map(t=>t.subject+": "+t.title).slice(0,5);
  const left=db.topics.filter(t=>!db.stages.every(s=>t.done[s])).slice(0,5).map(t=>t.subject+": "+t.title);
  const nx=db.exams.filter(e=>new Date(e.at)>new Date()).sort((a,b)=>new Date(a.at)-new Date(b.at))[0];
@@ -304,7 +339,7 @@ coachBtn.onclick=async()=>{coachBtn.disabled=true;coachText.textContent="Your co
  const prompt="You are a warm, encouraging study coach for a school/college student. Based on this data, give a short personal plan for today: 1) one kind sentence using their name/goal, 2) exactly what to study first and for how long, 3) one memory trick, 4) one motivating line about their streak. Max 120 words, simple English, no headings. Data: "+ctx;
  try{const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)+"?model=openai");
   if(!r.ok)throw 0;const t=(await r.text()).trim();if(!t)throw 0;coachText.textContent=t}
- catch{coachText.textContent=(weak.length?`Start with your weak topic: ${weak[0]}. Give it 25 focused minutes, then tick the stage you finished. `:"Add a topic or pick your next unfinished one and study it for 25 minutes. ")+`Your ${st.cur}-day streak is proof you can do this — protect it today. 🔥`}
+ catch{aiRefund();coachText.textContent=(weak.length?`Start with your weak topic: ${weak[0]}. Give it 25 focused minutes, then tick the stage you finished. `:"Add a topic or pick your next unfinished one and study it for 25 minutes. ")+`Your ${st.cur}-day streak is proof you can do this — protect it today. 🔥`}
  coachBtn.disabled=false};
 const _render=render;render=function(){_render();if(db)renderExtra()};
 
@@ -320,20 +355,23 @@ photoInput.onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Ima
  db.profile=db.profile||{};db.profile.photo=c.toDataURL("image/jpeg",0.82);save();alert("Photo saved ✅")};
  img.onerror=()=>alert("That image could not be loaded. Try another photo.");img.src=url};
 // --- AI rate limit (Free: 10/day, Pro: unlimited)
-function aiUse(){const t=today();if(db.aiDate!==t){db.aiDate=t;db.aiCount=0}
- if(db.plan==="pro")return true;if(db.aiCount>=10)return false;db.aiCount++;return true}
-function aiLeftText(){aiLeft.textContent=db.plan==="pro"?"⭐ Pro: unlimited AI.":`Free plan: ${Math.max(0,10-(db.aiDate===today()?db.aiCount:0))} AI questions left today.`}
-askBtn.onclick=async()=>{const q=askInput.value.trim();if(!q)return;
+function aiQuota(){const q=JSON.parse(localStorage.getItem("etAiQuota")||"{}");
+ return q.date===today()?q:{date:today(),count:0}}
+function aiUse(){if(db.plan==="pro")return true;const q=aiQuota();
+ if(q.count>=10)return false;q.count++;localStorage.setItem("etAiQuota",JSON.stringify(q));return true}
+function aiRefund(){const q=aiQuota();q.count=Math.max(0,q.count-1);localStorage.setItem("etAiQuota",JSON.stringify(q))}
+function aiLeftText(){aiLeft.textContent=db.plan==="pro"?"⭐ Pro: unlimited AI.":`Free plan: ${Math.max(0,10-aiQuota().count)} AI questions left today.`}
+askBtn.onclick=async()=>{const q=askInput.value.trim();if(!q){askOut.textContent="Type your question first 🙂";return}
  if(!aiUse()){askOut.textContent="Daily free AI limit reached (10/day). Upgrade to Pro for unlimited AI, or come back tomorrow. ⭐";save();return}
  save();askBtn.disabled=true;askOut.textContent="Thinking… 🤔";
  const pf=db.profile||{};
  const prompt=`You are a friendly teacher. A student (${pf.cls||"school/college"}, ${pf.group||""}) asks: "${q}". Explain simply in easy English with one real-life example and one memory trick. Max 150 words.`;
  try{const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)+"?model=openai");
   if(!r.ok)throw 0;askOut.textContent=(await r.text()).trim()}
- catch{askOut.textContent="Could not reach the AI right now. Check your internet and try again."}
+ catch{aiRefund();save();askOut.textContent="The free AI is busy right now (daily limit on the free service). Your question was NOT counted — try again in a little while. Meanwhile: break the topic into small parts, read one part, close the book and explain it aloud in your own words."}
  askBtn.disabled=false};
-proBtn.onclick=()=>{proMsg.textContent="Pro payments are launching soon. For early access, contact the creator: Ahnaf Shahriar (GitHub: ahnafshahriar888-spec)."};
-["pfInst","pfClass2","pfRoll","pfSection"].forEach(id=>$(id).addEventListener("change",()=>{
+proBtn.onclick=()=>{alert("⭐ Pro is launching soon!\n\nFor early access, contact the creator Ahnaf Shahriar on GitHub: ahnafshahriar888-spec");proMsg.textContent="Pro payments are launching soon. For early access, contact the creator: Ahnaf Shahriar (GitHub: ahnafshahriar888-spec)."};
+["pfInst","pfClass2","pfRoll","pfSection"].forEach(id=>$(id).addEventListener("input",()=>{
  db.profile={...(db.profile||{}),inst:pfInst.value.trim(),cls:pfClass2.value.trim(),roll:pfRoll.value.trim(),section:pfSection.value.trim()};save()}));
 
 // --- Subject selection (Chorcha-style: level -> group -> your subjects, 4th separate)
@@ -344,7 +382,7 @@ const GROUP_SUBJECTS={
 "Commerce":["Accounting","Finance, Banking & Insurance","Business Organization & Management","Marketing","Statistics","Agriculture","Geography","Psychology"]};
 let pickMain=new Set(),pickFourth="";
 function renderPicker(){const g=pfGroup.value,box=subjectPicker;
- if(!g){box.innerHTML='<p class="sub">Select your group to see subjects.</p>';return}
+ if(!g||!pfLevel.value){box.innerHTML='<p class="sub">Select your level and group to see subjects.</p>';return}
  const subs=GROUP_SUBJECTS[g];
  box.innerHTML=`<p class="sub"><b>Compulsory (for everyone):</b> ${COMPULSORY.map(c=>`<span class="chip">✅ ${c}</span>`).join(" ")}</p>
  <p class="sub"><b>Choose your 3 main subjects</b> (${pickMain.size}/3):</p>
@@ -356,12 +394,15 @@ function pickSub(sub){if(pickMain.has(sub))pickMain.delete(sub);
  pickMain.add(sub);if(pickFourth===sub)pickFourth=""}renderPicker()}
 function pick4(sub){pickFourth=pickFourth===sub?"":sub;renderPicker()}
 pfGroup.onchange=()=>{pickMain=new Set();pickFourth="";renderPicker()};
-pfLevel.onchange=()=>{db.profile={...(db.profile||{}),level:pfLevel.value};save()};
+pfLevel.onchange=()=>{db.profile={...(db.profile||{}),level:pfLevel.value};save();renderPicker()};
 pfGroupBtn.onclick=()=>{const g=pfGroup.value;
  if(!g){pfGroupMsg.textContent="Select your group first.";return}
  if(pickMain.size!==3){pfGroupMsg.textContent=`Choose exactly 3 main subjects (you chose ${pickMain.size}).`;return}
  db.profile={...(db.profile||{}),inst:pfInst.value.trim(),cls:pfClass2.value.trim()||db.profile.cls,roll:pfRoll.value.trim(),section:pfSection.value.trim(),group:g,level:pfLevel.value};
- db.subjects=[...COMPULSORY,...pickMain,...(pickFourth?[pickFourth]:[])];
+ const allGroup=[...COMPULSORY,...Object.values(GROUP_SUBJECTS).flat()];
+ const custom=(db.subjects||[]).filter(x=>!allGroup.includes(x));
+ db.mainSubjects=[...pickMain];
+ db.subjects=[...COMPULSORY,...pickMain,...(pickFourth?[pickFourth]:[]),...custom];
  db.fourthSubject=pickFourth;
  pfGroupMsg.textContent="Saved ✅ Your subjects: "+db.subjects.join(", ")+(pickFourth?` (⭐ 4th: ${pickFourth})`:"");
  confetti();save()};
@@ -382,13 +423,32 @@ setInterval(()=>{focusTimer.textContent=timer.textContent},500);
 const _re=renderExtra;renderExtra=function(){_re();const pf=db.profile||{};
  studentName.textContent=users[session]?.name||"Guest Student";
  studentInfo.textContent=[pf.inst,pf.cls,pf.group,pf.roll?"Roll "+pf.roll:"",pf.section?"Section "+pf.section:""].filter(Boolean).join(" · ")||"Add your details in Profile";
- if(pf.photo)avatarImg.src=pf.photo;
+ avatarImg.src=pf.photo||"icon.svg";
  [["pfInst",pf.inst],["pfClass2",pf.cls],["pfRoll",pf.roll],["pfSection",pf.section]].forEach(([id,v])=>{if(document.activeElement!==$(id))$(id).value=v||""});
  if(document.activeElement!==pfGroup&&pfGroup.value!==(pf.group||"")){pfGroup.value=pf.group||"";
-  pickMain=new Set((db.subjects||[]).filter(x=>!COMPULSORY.includes(x)&&x!==db.fourthSubject));pickFourth=db.fourthSubject||"";renderPicker()}
+  pickMain=new Set(db.mainSubjects||(db.subjects||[]).filter(x=>!COMPULSORY.includes(x)&&x!==db.fourthSubject).slice(0,3));pickFourth=db.fourthSubject||"";renderPicker()}
  if(document.activeElement!==pfLevel)pfLevel.value=pf.level||"";
  aiLeftText()};
 
+
+// --- Gentle sound effects (WebAudio, no files)
+let soundOn=localStorage.getItem("etSound")!=="off",audioCtx=null;
+function beep(freq,dur=0.12,type="sine",vol=0.06){if(!soundOn)return;
+ try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+ const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;
+ g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);
+ o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch{}}
+const sndPop=()=>beep(620,.08,"sine",.05),sndGood=()=>{beep(660,.12);setTimeout(()=>beep(880,.16),90)},
+sndWin=()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18,"triangle",.07),i*110))};
+soundBtn.onclick=()=>{soundOn=!soundOn;localStorage.setItem("etSound",soundOn?"on":"off");
+ soundBtn.textContent=soundOn?"🔊":"🔇";if(soundOn)sndPop()};
+soundBtn.textContent=soundOn?"🔊":"🔇";
+document.addEventListener("click",e=>{if(e.target.closest("nav button"))sndPop()});
+const _tog=tog;tog=function(i,s){const was=db.topics[i].done[s];_tog(i,s);if(!was)sndGood()};
+const _check=checkin.onclick;checkin.onclick=()=>{_check();sndWin()};
+const _quest=questBtn.onclick;questBtn.onclick=()=>{_quest();sndWin()};
+const _auth=authBtn.onclick;authBtn.onclick=async()=>{await _auth();if(session)sndGood()};
+
 if(session&&(session==="guest"||users[session]))showApp();
-setInterval(()=>{if(db)render()},60000);
+setInterval(()=>{if(db&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName))render()},60000);
 </script></body></html>
