@@ -47,7 +47,15 @@ footer{text-align:center;color:var(--muted);padding:22px 10px;font-size:14px}
   <div class="row"><button id="tabLogin" class="primary">Log in</button><button id="tabSignup">Create account</button></div>
   <div class="row hidden" id="nameRow"><input id="authName" placeholder="Your name" autocomplete="name"></div>
   <div class="row"><input id="authEmail" type="email" placeholder="Email" autocomplete="email"></div>
-  <div class="row"><input id="authPass" type="password" placeholder="Password" autocomplete="current-password"></div>
+  <div class="row"><input id="authPass" type="password" placeholder="Password" autocomplete="current-password"><button id="showPass" type="button" title="Show password">👁️</button></div>
+  <div class="row"><button id="forgotBtn" type="button">Forgot password?</button></div>
+  <div id="forgotBox" class="hidden">
+   <p class="sub">Enter your account email and recovery key (shown when you created the account). Old accounts without a key can reset on this device.</p>
+   <div class="row"><input id="fpEmail" type="email" placeholder="Account email"></div>
+   <div class="row"><input id="fpKey" placeholder="Recovery key (if you have one)"></div>
+   <div class="row"><input id="fpNew" type="password" placeholder="New password"><button id="fpShow" type="button">👁️</button></div>
+   <div class="row"><button id="fpBtn" class="primary" style="flex:1">Reset password</button></div>
+   <p class="sub" id="fpMsg"></p></div>
   <div class="row"><button id="authBtn" class="primary" style="flex:1">Log in</button></div>
   <div class="row"><button id="guestBtn" style="flex:1">Continue as guest</button></div>
   <p class="sub" id="authMsg"></p>
@@ -189,9 +197,23 @@ authBtn.onclick=async()=>{const email=authEmail.value.trim().toLowerCase(),pass=
  if(!email||pass.length<4){authMsg.textContent="Enter an email and a password of at least 4 characters.";return}
  const h=await hash(email+":"+pass);
  if(mode==="signup"){if(users[email]){authMsg.textContent="Account already exists — log in instead.";return}
-  users[email]={name:authName.value.trim()||email.split("@")[0],hash:h};localStorage.setItem("etUsers",JSON.stringify(users))}
+  const rk=Math.random().toString(36).slice(2,6).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+  users[email]={name:authName.value.trim()||email.split("@")[0],hash:h,recovery:await hash("recovery:"+rk)};
+  localStorage.setItem("etUsers",JSON.stringify(users));
+  alert("Account created ✅\n\nYour recovery key: "+rk+"\n\nSave it somewhere safe — you will need it if you forget your password.")}
  else if(!users[email]||users[email].hash!==h){authMsg.textContent="Wrong email or password.";return}
  session=email;localStorage.setItem("etSession",session);showApp()};
+
+showPass.onclick=()=>{authPass.type=authPass.type==="password"?"text":"password";showPass.textContent=authPass.type==="password"?"👁️":"🙈"};
+fpShow.onclick=()=>{fpNew.type=fpNew.type==="password"?"text":"password";fpShow.textContent=fpNew.type==="password"?"👁️":"🙈"};
+forgotBtn.onclick=()=>forgotBox.classList.toggle("hidden");
+fpBtn.onclick=async()=>{const email=fpEmail.value.trim().toLowerCase(),np=fpNew.value;
+ if(!users[email]){fpMsg.textContent="No account found with this email on this device.";return}
+ if(np.length<4){fpMsg.textContent="New password must be at least 4 characters.";return}
+ if(users[email].recovery){const kh=await hash("recovery:"+fpKey.value.trim().toUpperCase());
+  if(kh!==users[email].recovery){fpMsg.textContent="Wrong recovery key.";return}}
+ users[email].hash=await hash(email+":"+np);localStorage.setItem("etUsers",JSON.stringify(users));
+ fpMsg.textContent="Password reset ✅ Now log in with your new password.";authEmail.value=email;forgotBox.classList.add("hidden")};
 guestBtn.onclick=()=>{session="guest";localStorage.setItem("etSession",session);showApp()};
 logoutBtn.onclick=()=>{localStorage.removeItem("etSession");location.reload()};
 themeBtn.onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("etTheme",document.body.className)};
