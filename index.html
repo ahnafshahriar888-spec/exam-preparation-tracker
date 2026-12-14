@@ -1,105 +1,188 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Exam Preparation Tracker</title>
-<meta name="description" content="A free, fully customizable exam preparation tracker for any student, any subject, and any exam.">
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Exam Preparation Tracker — Study Streaks, Countdowns & Topics</title>
+<meta name="description" content="Free student-friendly exam tracker: accounts, study streaks, exam countdowns, customizable subjects, topics and study stages. Works great on phones.">
+<meta name="theme-color" content="#0f172a"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#0f172a;color:#e2e8f0}
-.wrap{max-width:960px;margin:auto;padding:20px}h1{margin:8px 0}.sub{color:#94a3b8}
-.hero{background:linear-gradient(135deg,#1d4ed8,#7c3aed);border-radius:18px;padding:22px;margin:18px 0}
-.big{font-size:32px;font-weight:800}.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;margin:10px 0}
-h2{margin:22px 0 6px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
-button{border:1px solid #475569;background:#0f172a;color:#e2e8f0;border-radius:999px;padding:7px 13px;cursor:pointer}
-button:hover{border-color:#94a3b8}button.on{background:#16a34a;border-color:#16a34a;color:#fff}
-button.weak.on{background:#dc2626;border-color:#dc2626}button.danger{color:#fca5a5}
-input,select{background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:8px;padding:8px}
-.bar{height:12px;background:#334155;border-radius:99px;overflow:hidden;flex:1}.bar i{display:block;height:100%;background:#22c55e;width:0}
-.topic{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.note{width:100%;margin-top:8px}
-.chip{background:#334155;border-radius:999px;padding:2px 10px;font-size:12px}.empty{color:#94a3b8;padding:14px;border:1px dashed #475569;border-radius:14px}
-</style></head><body><div class="wrap">
-<h1>📚 Exam Preparation Tracker</h1>
-<div class="sub">For any student, any subject, any exam — add your own exams, subjects and topics, and track them your way. Everything is saved in your browser.</div>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0f172a;--card:#1e293b;--line:#334155;--text:#e2e8f0;--muted:#94a3b8;--green:#22c55e;--red:#ef4444;--amber:#f59e0b}
+body.light{--bg:#f8fafc;--card:#fff;--line:#e2e8f0;--text:#0f172a;--muted:#64748b}
+body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:84px}
+.wrap{max-width:960px;margin:auto;padding:16px}h1{font-size:26px;margin:6px 0}h2{margin:22px 0 8px;font-size:19px}
+.sub{color:var(--muted);font-size:14px}.hero{background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;border-radius:20px;padding:20px;margin:14px 0}
+.big{font-size:30px;font-weight:800;line-height:1.15}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{text-align:center}.stat b{font-size:28px;display:block}
+button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:999px;padding:10px 14px;cursor:pointer;font-size:15px;min-height:44px}
+button.primary{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:700}
+button.on{background:#16a34a;border-color:#16a34a;color:#fff}button.weak.on{background:#dc2626;border-color:#dc2626}
+button.danger{color:#f87171}input,select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font-size:16px;flex:1;min-width:140px}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+.topic{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.note{width:100%;margin-top:8px;flex:none}
+.chip{background:var(--line);border-radius:999px;padding:3px 10px;font-size:12px}.empty{color:var(--muted);padding:16px;border:1px dashed var(--line);border-radius:16px;text-align:center}
+.week{display:flex;gap:6px;justify-content:space-between}.day{flex:1;text-align:center;font-size:12px;color:var(--muted)}
+.day i{display:flex;align-items:center;justify-content:center;width:38px;height:38px;margin:4px auto;border-radius:50%;background:var(--line);font-style:normal;font-size:16px}
+.day.done i{background:var(--amber);color:#fff}.day.today{color:var(--text);font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;z-index:10;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;background:none;font-size:13px;padding:10px 4px}nav button.active{color:#3b82f6;font-weight:800}
+section.page{display:none}section.page.active{display:block}
+#auth{max-width:440px;margin:8vh auto;padding:16px}.hidden{display:none!important}
+@media(max-width:560px){.big{font-size:24px}h1{font-size:22px}button{padding:10px 12px}}
+</style></head><body>
 
-<div class="hero"><div>Next exam</div><div class="big" id="nextName">No exam added yet</div><div id="countdown">Add your first exam below to start the countdown.</div></div>
-
-<div class="card"><div class="row" style="margin:0"><b>Overall progress: <span id="pct">0%</span></b><div class="bar"><i id="bar"></i></div></div></div>
-
-<h2>🗓️ My Exams</h2>
-<div class="row"><input id="examName" placeholder="Exam name (e.g. Physics Final)"><input id="examDate" type="datetime-local"><button id="addExam">+ Add exam</button></div>
-<div id="examList"></div>
-
-<h2>📖 Subjects &amp; Topics</h2>
-<div class="row">
-<input id="subjectName" placeholder="New subject (e.g. Biology)"><button id="addSubject">+ Add subject</button>
+<div id="auth">
+ <h1>📚 Exam Preparation Tracker</h1>
+ <p class="sub">Your exams, subjects, topics and study streak — in one student-friendly place. Create a free account to keep your own tracker on this device.</p>
+ <div class="card">
+  <div class="row"><button id="tabLogin" class="primary">Log in</button><button id="tabSignup">Create account</button></div>
+  <div class="row hidden" id="nameRow"><input id="authName" placeholder="Your name" autocomplete="name"></div>
+  <div class="row"><input id="authEmail" type="email" placeholder="Email" autocomplete="email"></div>
+  <div class="row"><input id="authPass" type="password" placeholder="Password" autocomplete="current-password"></div>
+  <div class="row"><button id="authBtn" class="primary" style="flex:1">Log in</button></div>
+  <div class="row"><button id="guestBtn" style="flex:1">Continue as guest</button></div>
+  <p class="sub" id="authMsg"></p>
+  <p class="sub">Accounts are stored securely (hashed password) in this browser only — no data is sent anywhere. Cloud sync across devices is on the roadmap.</p>
+ </div>
 </div>
-<div class="row">
-<select id="topicSubject"></select><input id="topicName" placeholder="New topic (e.g. Chapter 3: Cells)"><button id="addTopic">+ Add topic</button>
-<select id="filter"><option value="">All subjects</option></select>
-</div>
-<div class="row"><span class="sub">Study stages (click a topic's stage to mark it done). Customize:</span>
-<input id="stageName" placeholder="New stage (e.g. Mock Test)"><button id="addStage">+ Add stage</button></div>
-<div id="stageList" class="row"></div>
-<div id="topicList"></div>
 
-<h2>⚙️ Your Data</h2>
-<div class="row"><button id="exportBtn">⬇ Export backup (JSON)</button>
-<label><button onclick="document.getElementById('importFile').click()">⬆ Import backup</button></label>
-<input id="importFile" type="file" accept=".json" hidden>
-<button class="danger" id="resetBtn">Reset everything</button></div>
-<p class="sub">Your data never leaves your device — it is stored only in this browser (localStorage). Export a backup to move it to another device.</p>
+<div id="app" class="hidden"><div class="wrap">
+ <div class="row" style="justify-content:space-between"><h1>📚 Exam Tracker</h1>
+ <span><button id="themeBtn">🌙</button> <button id="logoutBtn">Log out</button></span></div>
+ <div class="sub" id="hello"></div>
+
+ <section class="page active" id="page-home">
+  <div class="hero"><div>⏳ Next exam</div><div class="big" id="nextName">No exam added yet</div><div id="countdown">Add your first exam in the Exams tab.</div></div>
+  <div class="grid">
+   <div class="card stat"><b id="streak">0 🔥</b><span class="sub">Day streak</span></div>
+   <div class="card stat"><b id="bestStreak">0</b><span class="sub">Best streak</span></div>
+   <div class="card stat"><b id="xp">0 XP</b><span class="sub" id="level">Level 1</span></div>
+   <div class="card stat"><b id="pct">0%</b><span class="sub">Overall progress</span></div>
+  </div>
+  <div class="card"><b>This week</b><div class="week" id="week"></div>
+   <div class="row"><button id="checkin" class="primary">✅ I studied today</button><span class="sub" id="streakMsg"></span></div></div>
+  <div class="card"><div class="row" style="margin:0"><b>Progress</b><div class="bar"><i id="bar"></i></div></div>
+   <div id="subjectProgress"></div></div>
+  <div class="card"><b>🍅 Focus timer</b><div class="big" id="timer">25:00</div>
+   <div class="row"><button id="timerBtn" class="primary">Start 25 min</button><button id="timerReset">Reset</button></div></div>
+ </section>
+
+ <section class="page" id="page-topics">
+  <h2>📖 Subjects &amp; Topics</h2>
+  <div class="row"><input id="subjectName" placeholder="New subject (e.g. Biology)"><button id="addSubject" class="primary">+ Subject</button></div>
+  <div class="row"><select id="topicSubject"></select><input id="topicName" placeholder="New topic (e.g. Chapter 3)"><button id="addTopic" class="primary">+ Topic</button></div>
+  <div class="row"><input id="search" placeholder="🔎 Search topics"><select id="filter"><option value="">All subjects</option></select></div>
+  <div class="row"><span class="sub">Study stages:</span><input id="stageName" placeholder="New stage (e.g. Mock Test)"><button id="addStage">+ Stage</button></div>
+  <div id="stageList" class="row"></div><div id="topicList"></div>
+ </section>
+
+ <section class="page" id="page-exams">
+  <h2>🗓️ My Exams</h2>
+  <div class="row"><input id="examName" placeholder="Exam name (e.g. Physics Final)"><input id="examDate" type="datetime-local"><button id="addExam" class="primary">+ Add exam</button></div>
+  <div id="examList"></div>
+ </section>
+
+ <section class="page" id="page-profile">
+  <h2>👤 Profile &amp; Data</h2>
+  <div class="card" id="profileCard"></div>
+  <div class="row"><button id="exportBtn">⬇ Export backup (JSON)</button>
+  <button onclick="document.getElementById('importFile').click()">⬆ Import backup</button>
+  <input id="importFile" type="file" accept=".json" hidden>
+  <button class="danger" id="resetBtn">Reset my data</button></div>
+  <p class="sub">Your data never leaves your device. Export a backup to move it to another phone or browser.</p>
+ </section>
 </div>
+<nav>
+ <button data-page="home" class="active">🏠<br>Home</button>
+ <button data-page="topics">📖<br>Topics</button>
+ <button data-page="exams">🗓️<br>Exams</button>
+ <button data-page="profile">👤<br>Profile</button>
+</nav></div>
+
 <script>
-const $=id=>document.getElementById(id);
-let db=JSON.parse(localStorage.getItem("examTrackerV2")||"null")||{exams:[],subjects:[],topics:[],stages:["Understand","Memorize","Practice","Revise"]};
-function save(){localStorage.setItem("examTrackerV2",JSON.stringify(db));render()}
-function esc(s){return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll('"',"&quot;")}
-function render(){
- // countdown
+const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll('"',"&quot;");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+async function hash(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+let users=JSON.parse(localStorage.getItem("etUsers")||"{}"),session=localStorage.getItem("etSession")||"",mode="login",db=null;
+function blank(){return{exams:[],subjects:[],topics:[],stages:["Understand","Memorize","Practice","Revise"],days:[],xp:0}}
+function load(){db=JSON.parse(localStorage.getItem("etData:"+session)||"null")||blank()}
+function save(){localStorage.setItem("etData:"+session,JSON.stringify(db));render()}
+function studyToday(xp){const t=today();if(!db.days.includes(t))db.days.push(t);db.xp+=xp}
+function streaks(){const set=new Set(db.days);let cur=0,d=new Date();
+ if(!set.has(today()))d.setDate(d.getDate()-1);
+ while(set.has(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))){cur++;d.setDate(d.getDate()-1)}
+ let best=0,run=0,prev=null;[...set].sort().forEach(s=>{const dt=new Date(s+"T12:00");run=prev&&(dt-prev)==864e5?run+1:1;best=Math.max(best,run);prev=dt});
+ return{cur,best}}
+function showApp(){auth.classList.add("hidden");app.classList.remove("hidden");load();
+ hello.textContent="Hi, "+(users[session]?.name||"Guest")+" 👋 Consistency matters more than temporary motivation.";
+ profileCard.innerHTML="<b>"+esc(users[session]?.name||"Guest")+"</b><br><span class='sub'>"+esc(session==="guest"?"Guest mode":session)+"</span>";render()}
+tabLogin.onclick=()=>{mode="login";nameRow.classList.add("hidden");authBtn.textContent="Log in";tabLogin.className="primary";tabSignup.className=""};
+tabSignup.onclick=()=>{mode="signup";nameRow.classList.remove("hidden");authBtn.textContent="Create account";tabSignup.className="primary";tabLogin.className=""};
+authBtn.onclick=async()=>{const email=authEmail.value.trim().toLowerCase(),pass=authPass.value;
+ if(!email||pass.length<4){authMsg.textContent="Enter an email and a password of at least 4 characters.";return}
+ const h=await hash(email+":"+pass);
+ if(mode==="signup"){if(users[email]){authMsg.textContent="Account already exists — log in instead.";return}
+  users[email]={name:authName.value.trim()||email.split("@")[0],hash:h};localStorage.setItem("etUsers",JSON.stringify(users))}
+ else if(!users[email]||users[email].hash!==h){authMsg.textContent="Wrong email or password.";return}
+ session=email;localStorage.setItem("etSession",session);showApp()};
+guestBtn.onclick=()=>{session="guest";localStorage.setItem("etSession",session);showApp()};
+logoutBtn.onclick=()=>{localStorage.removeItem("etSession");location.reload()};
+themeBtn.onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("etTheme",document.body.className)};
+if(localStorage.getItem("etTheme")==="light")document.body.classList.add("light");
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));
+ document.querySelectorAll("section.page").forEach(s=>s.classList.toggle("active",s.id==="page-"+b.dataset.page));window.scrollTo(0,0)});
+function render(){if(!db)return;
  const now=new Date(),up=db.exams.map(e=>({...e,d:new Date(e.at)-now})).filter(e=>e.d>0).sort((a,b)=>a.d-b.d)[0];
  if(up){nextName.textContent=up.name;const m=Math.floor(up.d/60000);
   countdown.textContent=`${Math.floor(m/1440)} days ${Math.floor(m%1440/60)} hours ${m%60} minutes left · ${new Date(up.at).toLocaleString()}`}
- else{nextName.textContent=db.exams.length?"All exams done 🎉":"No exam added yet";
-  countdown.textContent=db.exams.length?"Add your next exam below.":"Add your first exam below to start the countdown."}
- // exams
+ else{nextName.textContent=db.exams.length?"All exams done 🎉":"No exam added yet";countdown.textContent="Add your next exam in the Exams tab."}
+ const st=streaks();streak.textContent=st.cur+" 🔥";bestStreak.textContent=st.best;
+ xp.textContent=db.xp+" XP";level.textContent="Level "+(Math.floor(db.xp/100)+1);
+ streakMsg.textContent=db.days.includes(today())?"Today counted — streak safe! 🎉":"Study a topic or tap the button to keep your streak.";
+ const names=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],mon=new Date();mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+ week.innerHTML=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);
+  const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  return`<div class="day ${db.days.includes(key)?"done":""} ${key===today()?"today":""}">${names[d.getDay()]}<i>${db.days.includes(key)?"🔥":d.getDate()}</i></div>`}).join("");
  examList.innerHTML=db.exams.length?"":'<div class="empty">No exams yet.</div>';
  [...db.exams].sort((a,b)=>new Date(a.at)-new Date(b.at)).forEach(e=>{const i=db.exams.indexOf(e),d=document.createElement("div");d.className="card";
-  d.innerHTML=`<div class="topic"><b>${esc(e.name)}</b><span class="sub">${new Date(e.at).toLocaleString()}</span>
-  <button class="danger" onclick="delExam(${i})">Delete</button></div>`;examList.appendChild(d)});
- // subjects
+  d.innerHTML=`<div class="topic"><b>${esc(e.name)}</b><span class="sub">${new Date(e.at).toLocaleString()}</span><button class="danger" onclick="delExam(${i})">Delete</button></div>`;examList.appendChild(d)});
  const keepF=filter.value,keepT=topicSubject.value;
  filter.innerHTML='<option value="">All subjects</option>'+db.subjects.map(s=>`<option>${esc(s)}</option>`).join("");
  topicSubject.innerHTML=db.subjects.map(s=>`<option>${esc(s)}</option>`).join("");
  filter.value=db.subjects.includes(keepF)?keepF:"";topicSubject.value=db.subjects.includes(keepT)?keepT:(db.subjects[0]||"");
- // stages
- stageList.innerHTML=db.stages.map((s,i)=>`<span class="chip">${esc(s)} <a href="#" onclick="delStage(${i});return false" style="color:#fca5a5;text-decoration:none">✕</a></span>`).join("");
- // topics + progress
- let done=0,total=db.topics.length*db.stages.length;
- db.topics.forEach(t=>done+=db.stages.filter(s=>t.done[s]).length);
+ stageList.innerHTML=db.stages.map((s,i)=>`<span class="chip">${esc(s)} <a href="#" onclick="delStage(${i});return false" style="color:#f87171;text-decoration:none">✕</a></span>`).join("");
+ let done=0,total=db.topics.length*db.stages.length;db.topics.forEach(t=>done+=db.stages.filter(s=>t.done[s]).length);
  const p=total?Math.round(done/total*100):0;pct.textContent=p+"%";bar.style.width=p+"%";
- const f=filter.value,shown=db.topics.filter(t=>!f||t.subject===f);
+ subjectProgress.innerHTML=db.subjects.map(s=>{const ts=db.topics.filter(t=>t.subject===s);
+  const dn=ts.reduce((a,t)=>a+db.stages.filter(x=>t.done[x]).length,0),tt=ts.length*db.stages.length,pp=tt?Math.round(dn/tt*100):0;
+  return`<div class="row"><span style="min-width:110px">${esc(s)}</span><div class="bar"><i style="width:${pp}%"></i></div><span>${pp}%</span></div>`}).join("");
+ const f=filter.value,q=search.value.toLowerCase(),shown=db.topics.filter(t=>(!f||t.subject===f)&&t.title.toLowerCase().includes(q));
  topicList.innerHTML=shown.length?"":'<div class="empty">No topics yet — add a subject, then add topics under it.</div>';
  [...shown].sort((a,b)=>b.weak-a.weak).forEach(t=>{const i=db.topics.indexOf(t),d=document.createElement("div");d.className="card";
   d.innerHTML=`<div class="topic"><span><span class="chip">${esc(t.subject)}</span> <b>${esc(t.title)}</b></span><span>
   ${db.stages.map(s=>`<button class="${t.done[s]?'on':''}" onclick="tog(${i},'${esc(s).replaceAll("'","\\'")}')">${esc(s)}</button>`).join(" ")}
-  <button class="weak ${t.weak?'on':''}" onclick="weak(${i})">Weak</button>
-  <button class="danger" onclick="delTopic(${i})">Delete</button></span></div>
-  <input class="note" placeholder="Notes..." value="${esc(t.note||"")}" onchange="note(${i},this.value)">`;
-  topicList.appendChild(d)});
-}
-function tog(i,s){db.topics[i].done[s]=!db.topics[i].done[s];save()}
-function weak(i){db.topics[i].weak=!db.topics[i].weak;save()}
-function note(i,v){db.topics[i].note=v;save()}
-function delExam(i){db.exams.splice(i,1);save()}
-function delTopic(i){db.topics.splice(i,1);save()}
+  <button class="weak ${t.weak?'on':''}" onclick="weak(${i})">Weak</button><button class="danger" onclick="delTopic(${i})">Delete</button></span></div>
+  <input class="note" placeholder="Notes..." value="${esc(t.note||"")}" onchange="note(${i},this.value)">`;topicList.appendChild(d)})}
+function tog(i,s){const on=!db.topics[i].done[s];db.topics[i].done[s]=on;if(on)studyToday(10);save()}
+function weak(i){db.topics[i].weak=!db.topics[i].weak;save()}function note(i,v){db.topics[i].note=v;save()}
+function delExam(i){db.exams.splice(i,1);save()}function delTopic(i){db.topics.splice(i,1);save()}
 function delStage(i){db.topics.forEach(t=>delete t.done[db.stages[i]]);db.stages.splice(i,1);save()}
-addExam.onclick=()=>{if(examName.value.trim()&&examDate.value){db.exams.push({name:examName.value.trim(),at:examDate.value});examName.value="";examDate.value="";save()}
- else alert("Please enter an exam name and date/time.")};
+checkin.onclick=()=>{studyToday(db.days.includes(today())?0:20);save()};
+addExam.onclick=()=>{if(examName.value.trim()&&examDate.value){db.exams.push({name:examName.value.trim(),at:examDate.value});examName.value="";examDate.value="";save()}else alert("Enter an exam name and date/time.")};
 addSubject.onclick=()=>{const s=subjectName.value.trim();if(s&&!db.subjects.includes(s)){db.subjects.push(s);subjectName.value="";save()}};
 addTopic.onclick=()=>{if(!db.subjects.length){alert("Add a subject first.");return}
  if(topicName.value.trim()){db.topics.push({subject:topicSubject.value,title:topicName.value.trim(),done:{},weak:false,note:""});topicName.value="";save()}};
 addStage.onclick=()=>{const s=stageName.value.trim();if(s&&!db.stages.includes(s)){db.stages.push(s);stageName.value="";save()}};
-filter.onchange=render;
+filter.onchange=render;search.oninput=render;
 exportBtn.onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.download="exam-tracker-backup.json";a.click()};
-importFile.onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{db=JSON.parse(t);save()}catch{alert("That file is not a valid backup.")}})};
-resetBtn.onclick=()=>{if(confirm("Delete all exams, subjects and topics?")){db={exams:[],subjects:[],topics:[],stages:["Understand","Memorize","Practice","Revise"]};save()}};
-render();setInterval(render,60000);
+importFile.onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{try{db={...blank(),...JSON.parse(t)};save()}catch{alert("Not a valid backup file.")}})};
+resetBtn.onclick=()=>{if(confirm("Delete all your exams, subjects, topics and streak?")){db=blank();save()}};
+let secs=1500,int=null;function drawTimer(){timer.textContent=String(Math.floor(secs/60)).padStart(2,"0")+":"+String(secs%60).padStart(2,"0")}
+timerBtn.onclick=()=>{if(int){clearInterval(int);int=null;timerBtn.textContent="Resume";return}
+ timerBtn.textContent="Pause";int=setInterval(()=>{secs--;drawTimer();if(secs<=0){clearInterval(int);int=null;studyToday(50);save();alert("Focus session complete! +50 XP 🎉");secs=1500;drawTimer();timerBtn.textContent="Start 25 min"}},1000)};
+timerReset.onclick=()=>{clearInterval(int);int=null;secs=1500;drawTimer();timerBtn.textContent="Start 25 min"};
+if(session&&(session==="guest"||users[session]))showApp();
+setInterval(()=>{if(db)render()},60000);
 </script></body></html>
