@@ -4,19 +4,19 @@
 <title>Exam Preparation Tracker — Study Streaks, Countdowns & Topics</title>
 <meta name="description" content="Free student-friendly exam tracker: accounts, study streaks, exam countdowns, customizable subjects, topics and study stages. Works great on phones.">
 <meta name="theme-color" content="#0f172a"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
-<style>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--bg:#0f172a;--card:#1e293b;--line:#334155;--text:#e2e8f0;--muted:#94a3b8;--green:#22c55e;--red:#ef4444;--amber:#f59e0b}
 body.light{--bg:#f8fafc;--card:#fff;--line:#e2e8f0;--text:#0f172a;--muted:#64748b}
-body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:84px}
-.wrap{max-width:960px;margin:auto;padding:16px}h1{font-size:26px;margin:6px 0}h2{margin:22px 0 8px;font-size:19px}
-.sub{color:var(--muted);font-size:14px}.hero{background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;border-radius:20px;padding:20px;margin:14px 0}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--text);padding-bottom:84px}
+.wrap{max-width:960px;margin:auto;padding:16px}h1{font-family:Fredoka,Nunito,sans-serif;font-size:26px;margin:6px 0}h2{margin:22px 0 8px;font-size:19px}
+.sub{color:var(--muted);font-size:14px}.hero{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;border-radius:20px;padding:20px;margin:14px 0}
 .big{font-size:30px;font-weight:800;line-height:1.15}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .stat{text-align:center}.stat b{font-size:28px;display:block}
 button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:999px;padding:10px 14px;cursor:pointer;font-size:15px;min-height:44px}
-button.primary{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:700}
+button.primary{background:#f97316;border-color:#f97316;color:#fff;font-weight:700}
 button.on{background:#16a34a;border-color:#16a34a;color:#fff}button.weak.on{background:#dc2626;border-color:#dc2626}
 button.danger{color:#f87171}input,select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font-size:16px;flex:1;min-width:140px}
 .bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
@@ -66,6 +66,12 @@ section.page{display:none}section.page.active{display:block}
    <div id="subjectProgress"></div></div>
   <div class="card"><b>🍅 Focus timer</b><div class="big" id="timer">25:00</div>
    <div class="row"><button id="timerBtn" class="primary">Start 25 min</button><button id="timerReset">Reset</button></div></div>
+  <div class="card"><b>🤖 Your AI Study Coach</b>
+   <p class="sub" id="coachText">Tap below and your coach will look at your streak, weak topics and next exam, then tell you exactly what to do next.</p>
+   <div class="row"><button id="coachBtn" class="primary">✨ Coach, what should I study now?</button></div></div>
+  <div class="card"><b>🎯 Today's quest</b><p class="sub" id="questText"></p>
+   <div class="row"><button id="questBtn">Claim quest reward</button></div></div>
+  <div class="card"><b>🏅 Your badges</b><div class="row" id="badges"></div></div>
  </section>
 
  <section class="page" id="page-topics">
@@ -86,6 +92,10 @@ section.page{display:none}section.page.active{display:block}
  <section class="page" id="page-profile">
   <h2>👤 Profile &amp; Data</h2>
   <div class="card" id="profileCard"></div>
+  <div class="card"><b>🎓 Make it yours</b>
+   <div class="row"><input id="pfClass" placeholder="Your class / level (e.g. HSC 2028)"><input id="pfGoal" placeholder="Your goal (e.g. Dhaka University)"></div>
+   <div class="row"><input id="pfWeak" placeholder="Subject you find hardest"><input id="pfMins" type="number" min="5" placeholder="Study minutes per day"></div>
+   <div class="row"><button id="pfSave" class="primary">Save my profile</button><span class="sub" id="pfMsg"></span></div></div>
   <div class="row"><button id="exportBtn">⬇ Export backup (JSON)</button>
   <button onclick="document.getElementById('importFile').click()">⬆ Import backup</button>
   <input id="importFile" type="file" accept=".json" hidden>
@@ -105,7 +115,7 @@ const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll("&","&amp;")
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 async function hash(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 let users=JSON.parse(localStorage.getItem("etUsers")||"{}"),session=localStorage.getItem("etSession")||"",mode="login",db=null;
-function blank(){return{exams:[],subjects:[],topics:[],stages:["Understand","Memorize","Practice","Revise"],days:[],xp:0}}
+function blank(){return{exams:[],subjects:[],topics:[],stages:["Understand","Memorize","Practice","Revise"],days:[],xp:0,profile:{},questClaimed:""}}
 function load(){db=JSON.parse(localStorage.getItem("etData:"+session)||"null")||blank()}
 function save(){localStorage.setItem("etData:"+session,JSON.stringify(db));render()}
 function studyToday(xp){const t=today();if(!db.days.includes(t))db.days.push(t);db.xp+=xp}
@@ -169,7 +179,7 @@ function tog(i,s){const on=!db.topics[i].done[s];db.topics[i].done[s]=on;if(on)s
 function weak(i){db.topics[i].weak=!db.topics[i].weak;save()}function note(i,v){db.topics[i].note=v;save()}
 function delExam(i){db.exams.splice(i,1);save()}function delTopic(i){db.topics.splice(i,1);save()}
 function delStage(i){db.topics.forEach(t=>delete t.done[db.stages[i]]);db.stages.splice(i,1);save()}
-checkin.onclick=()=>{studyToday(db.days.includes(today())?0:20);save()};
+checkin.onclick=()=>{const fresh=!db.days.includes(today());studyToday(fresh?20:0);save();if(fresh)confetti()};
 addExam.onclick=()=>{if(examName.value.trim()&&examDate.value){db.exams.push({name:examName.value.trim(),at:examDate.value});examName.value="";examDate.value="";save()}else alert("Enter an exam name and date/time.")};
 addSubject.onclick=()=>{const s=subjectName.value.trim();if(s&&!db.subjects.includes(s)){db.subjects.push(s);subjectName.value="";save()}};
 addTopic.onclick=()=>{if(!db.subjects.length){alert("Add a subject first.");return}
@@ -183,6 +193,39 @@ let secs=1500,int=null;function drawTimer(){timer.textContent=String(Math.floor(
 timerBtn.onclick=()=>{if(int){clearInterval(int);int=null;timerBtn.textContent="Resume";return}
  timerBtn.textContent="Pause";int=setInterval(()=>{secs--;drawTimer();if(secs<=0){clearInterval(int);int=null;studyToday(50);save();alert("Focus session complete! +50 XP 🎉");secs=1500;drawTimer();timerBtn.textContent="Start 25 min"}},1000)};
 timerReset.onclick=()=>{clearInterval(int);int=null;secs=1500;drawTimer();timerBtn.textContent="Start 25 min"};
+
+function confetti(){const c=document.createElement("canvas");c.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:99";document.body.appendChild(c);
+ c.width=innerWidth;c.height=innerHeight;const x=c.getContext("2d"),ps=[...Array(90)].map(()=>({x:Math.random()*c.width,y:-20-Math.random()*200,v:2+Math.random()*3,s:5+Math.random()*7,col:["#f59e0b","#ef4444","#22c55e","#3b82f6","#a855f7"][Math.floor(Math.random()*5)]}));
+ let t=0;(function anim(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;x.fillStyle=p.col;x.fillRect(p.x,p.y,p.s,p.s*0.6)});if(++t<110)requestAnimationFrame(anim);else c.remove()})()}
+const QUOTES=["Consistency matters more than temporary motivation.","Small steps every day beat one big panic before the exam.","You do not have to be perfect today. Just do not break the chain.","Future you is watching. Make them proud.","One topic now = one less worry tonight."];
+function quest(){const weak=db.topics.filter(t=>t.weak).length;
+ if(weak)return{text:`Fix 1 weak topic today (${weak} waiting). Reward: +30 XP`,ok:db.days.includes(today())};
+ if(!db.topics.length)return{text:"Add your first subject and topic. Reward: +30 XP",ok:false};
+ return{text:"Complete any 2 study stages today. Reward: +30 XP",ok:db.days.includes(today())}}
+function renderExtra(){const q=quest();questText.textContent=q.text+(db.questClaimed===today()?" — claimed ✅":"");
+ questBtn.disabled=db.questClaimed===today()||!q.ok;questBtn.textContent=db.questClaimed===today()?"Reward claimed 🎉":"Claim +30 XP";
+ const st=streaks(),done=db.topics.filter(t=>db.stages.every(s=>t.done[s])).length;
+ const B=[["🌱 First step",db.topics.length>0],["🔥 3-day streak",st.best>=3],["🔥🔥 7-day streak",st.best>=7],["⭐ 100 XP",db.xp>=100],["🏆 500 XP",db.xp>=500],["✅ Topic finisher",done>=1],["📚 10 topics",db.topics.length>=10],["🗓️ Exam planner",db.exams.length>0]];
+ badges.innerHTML=B.map(b=>`<span class="chip" style="${b[1]?"background:#f59e0b;color:#fff":"opacity:.45"}">${b[0]}</span>`).join("");
+ const pf=db.profile||{};pfClass.value=pf.cls||"";pfGoal.value=pf.goal||"";pfWeak.value=pf.weak||"";pfMins.value=pf.mins||"";
+ hello.textContent="Hi, "+(users[session]?.name||"Guest")+" 👋 "+(pf.goal?"Goal: "+pf.goal+". ":"")+QUOTES[new Date().getDate()%QUOTES.length]}
+questBtn.onclick=()=>{db.questClaimed=today();db.xp+=30;confetti();save()};
+pfSave.onclick=()=>{db.profile={cls:pfClass.value.trim(),goal:pfGoal.value.trim(),weak:pfWeak.value.trim(),mins:pfMins.value};
+ if(db.profile.weak&&!db.subjects.includes(db.profile.weak))db.subjects.push(db.profile.weak);
+ pfMsg.textContent="Saved — your coach will use this. ✅";save()};
+coachBtn.onclick=async()=>{coachBtn.disabled=true;coachText.textContent="Your coach is thinking… 🤔";
+ const st=streaks(),weak=db.topics.filter(t=>t.weak).map(t=>t.subject+": "+t.title).slice(0,5);
+ const left=db.topics.filter(t=>!db.stages.every(s=>t.done[s])).slice(0,5).map(t=>t.subject+": "+t.title);
+ const nx=db.exams.filter(e=>new Date(e.at)>new Date()).sort((a,b)=>new Date(a.at)-new Date(b.at))[0];
+ const pf=db.profile||{};
+ const ctx=`Student: ${users[session]?.name||"a student"}, class/level: ${pf.cls||"unknown"}, goal: ${pf.goal||"do well in exams"}, hardest subject: ${pf.weak||"unknown"}, daily study target: ${pf.mins||30} minutes. Streak: ${st.cur} days. XP: ${db.xp}. Next exam: ${nx?nx.name+" on "+new Date(nx.at).toDateString():"none added"}. Weak topics: ${weak.join("; ")||"none"}. Unfinished topics: ${left.join("; ")||"none"}.`;
+ const prompt="You are a warm, encouraging study coach for a school/college student. Based on this data, give a short personal plan for today: 1) one kind sentence using their name/goal, 2) exactly what to study first and for how long, 3) one memory trick, 4) one motivating line about their streak. Max 120 words, simple English, no headings. Data: "+ctx;
+ try{const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)+"?model=openai");
+  if(!r.ok)throw 0;const t=(await r.text()).trim();if(!t)throw 0;coachText.textContent=t}
+ catch{coachText.textContent=(weak.length?`Start with your weak topic: ${weak[0]}. Give it 25 focused minutes, then tick the stage you finished. `:"Add a topic or pick your next unfinished one and study it for 25 minutes. ")+`Your ${st.cur}-day streak is proof you can do this — protect it today. 🔥`}
+ coachBtn.disabled=false};
+const _render=render;render=function(){_render();if(db)renderExtra()};
+
 if(session&&(session==="guest"||users[session]))showApp();
 setInterval(()=>{if(db)render()},60000);
 </script></body></html>

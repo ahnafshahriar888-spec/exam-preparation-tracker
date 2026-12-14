@@ -22,12 +22,15 @@ Open it on your phone, create an account (or continue as guest), add your next e
 - 🎯 **Progress tracking** — overall and per-subject progress bars, weak-topic flags, notes, search & filters
 - 🍅 **Focus timer** — built-in 25-minute Pomodoro timer that earns XP
 - 📱 **Phone friendly** — mobile-first design with bottom navigation, dark/light mode, installable (PWA manifest)
+- 🤖 **AI Study Coach** — a free AI coach that reads your streak, weak topics, goal and next exam, then tells you exactly what to study today (with an offline fallback)
+- 🎯 **Daily quests, badges & confetti** — small rewards that make studying feel good
+- 🎓 **Personal profile** — your class, goal, hardest subject and daily target shape your whole experience
 - 🔒 **Private by design** — passwords are hashed (SHA-256) and all data stays in your own browser (`localStorage`); nothing is sent to a server
 - 💾 **Backup** — export/import your data as JSON to move between devices
 
 ## 🛠️ Tech Stack
 
-Plain HTML, CSS and JavaScript — no build step, no dependencies. Hosted free on GitHub Pages.
+Plain HTML, CSS and JavaScript — no build step, no dependencies. Hosted free on GitHub Pages. The AI coach uses the free [Pollinations](https://pollinations.ai) text API (no key needed) and falls back to built-in advice offline.
 
 ## ▶️ Run Locally
 
