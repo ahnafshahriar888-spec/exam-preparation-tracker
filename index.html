@@ -30,6 +30,14 @@ nav button{flex:1;border:0;border-radius:0;background:none;font-size:13px;paddin
 section.page{display:none}section.page.active{display:block}
 #auth{max-width:440px;margin:8vh auto;padding:16px}.hidden{display:none!important}
 @media(max-width:560px){.big{font-size:24px}h1{font-size:22px}button{padding:10px 12px}}
+
+.avatar{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #f97316;background:var(--line)}
+#focusMode{position:fixed;inset:0;background:#020617;color:#fff;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+#focusMode .big{font-size:72px}.breath{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#38bdf8,#2563eb);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;transition:transform 4s ease-in-out;margin:14px auto}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .box{background:var(--card);color:var(--text);border-radius:18px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:20px}
+.plan{border:2px solid var(--line);border-radius:16px;padding:16px;flex:1;min-width:200px}.plan.pro{border-color:#f59e0b}
+footer{text-align:center;color:var(--muted);padding:22px 10px;font-size:14px}
 </style></head><body>
 
 <div id="auth">
@@ -53,6 +61,9 @@ section.page{display:none}section.page.active{display:block}
  <div class="sub" id="hello"></div>
 
  <section class="page active" id="page-home">
+  <div class="card"><div class="row" style="margin:0"><img id="avatarImg" class="avatar" alt="Student photo">
+   <span><b id="studentName" style="font-size:20px">Student</b><br><span class="sub" id="studentInfo">Add your details in Profile</span><br>
+   <label class="sub">📷 Change photo <input id="photoInput" type="file" accept="image/*" hidden></label></span></div></div>
   <div class="hero"><div>⏳ Next exam</div><div class="big" id="nextName">No exam added yet</div><div id="countdown">Add your first exam in the Exams tab.</div></div>
   <div class="grid">
    <div class="card stat"><b id="streak">0 🔥</b><span class="sub">Day streak</span></div>
@@ -65,10 +76,27 @@ section.page{display:none}section.page.active{display:block}
   <div class="card"><div class="row" style="margin:0"><b>Progress</b><div class="bar"><i id="bar"></i></div></div>
    <div id="subjectProgress"></div></div>
   <div class="card"><b>🍅 Focus timer</b><div class="big" id="timer">25:00</div>
-   <div class="row"><button id="timerBtn" class="primary">Start 25 min</button><button id="timerReset">Reset</button></div></div>
+   <div class="row"><button id="timerBtn" class="primary">Start 25 min</button><button id="timerReset">Reset</button><button id="focusBtn">🎧 Focus Mode</button></div></div>
   <div class="card"><b>🤖 Your AI Study Coach</b>
    <p class="sub" id="coachText">Tap below and your coach will look at your streak, weak topics and next exam, then tell you exactly what to do next.</p>
    <div class="row"><button id="coachBtn" class="primary">✨ Coach, what should I study now?</button></div></div>
+  <div class="card"><b>🧘 Pre-Study Relaxation</b>
+   <p class="sub">2 minutes of calm before studying = better focus and memory. Try box breathing:</p>
+   <div class="breath" id="breathCircle">Ready?</div>
+   <div class="row" style="justify-content:center"><button id="breathBtn" class="primary">Start breathing (4-4-4-4)</button></div>
+   <p class="sub"><b>Science-backed ways to reset your brain:</b></p>
+   <ul class="sub" style="line-height:1.7;margin:6px 0">
+    <li><b>Physiological sigh</b> — two short inhales through the nose, one long exhale. Stanford research found 5 min/day of cyclic sighing improved mood more than mindfulness meditation.</li>
+    <li><b>Box breathing</b> — used by athletes and the military to lower heart rate and stress before performance.</li>
+    <li><b>Progressive muscle relaxation</b> — tense each muscle group 5s, release. Shown to reduce anxiety and improve sleep.</li>
+    <li><b>NSDR / Yoga Nidra</b> — 10-20 min guided deep rest can restore dopamine and focus after poor sleep.</li>
+    <li><b>Sunlight + short walk</b> — morning light sets your body clock; even a 5-10 min walk boosts alertness and memory.</li>
+    <li><b>Cold water on face</b> — triggers the dive reflex, quickly calming your nervous system.</li>
+   </ul></div>
+  <div class="card"><b>💬 Ask AI about any topic</b>
+   <p class="sub">Stuck on a topic? Ask here and get a simple explanation with an example. <span id="aiLeft"></span></p>
+   <div class="row"><input id="askInput" placeholder="e.g. Explain photosynthesis simply"><button id="askBtn" class="primary">Ask AI</button></div>
+   <p class="sub" id="askOut" style="white-space:pre-wrap"></p></div>
   <div class="card"><b>🎯 Today's quest</b><p class="sub" id="questText"></p>
    <div class="row"><button id="questBtn">Claim quest reward</button></div></div>
   <div class="card"><b>🏅 Your badges</b><div class="row" id="badges"></div></div>
@@ -96,6 +124,20 @@ section.page{display:none}section.page.active{display:block}
    <div class="row"><input id="pfClass" placeholder="Your class / level (e.g. HSC 2028)"><input id="pfGoal" placeholder="Your goal (e.g. Dhaka University)"></div>
    <div class="row"><input id="pfWeak" placeholder="Subject you find hardest"><input id="pfMins" type="number" min="5" placeholder="Study minutes per day"></div>
    <div class="row"><button id="pfSave" class="primary">Save my profile</button><span class="sub" id="pfMsg"></span></div></div>
+  <div class="card"><b>🎓 Student details</b>
+   <div class="row"><input id="pfInst" placeholder="School / College / University name"></div>
+   <div class="row"><input id="pfClass2" placeholder="Class (e.g. HSC 2028 / Class 10)"><input id="pfRoll" placeholder="Roll"><input id="pfSection" placeholder="Section"></div>
+   <div class="row"><select id="pfGroup"><option value="">Select group</option><option>Science</option><option>Arts / Humanities</option><option>Commerce</option></select>
+   <button id="pfGroupBtn" class="primary">Auto-add my subjects</button></div>
+   <p class="sub" id="pfGroupMsg">Pick your group and we will add your academic subjects automatically.</p></div>
+  <div class="card"><b>💎 Plans</b><div class="row" style="align-items:stretch">
+   <div class="plan"><b>Free</b><ul class="sub" style="line-height:1.8"><li>Unlimited subjects &amp; topics</li><li>Streak, XP, badges, quests</li><li>AI Coach + Ask AI: 10/day</li><li>Focus timer &amp; relaxation</li></ul><b>৳0 forever</b></div>
+   <div class="plan pro"><b>⭐ Pro</b><ul class="sub" style="line-height:1.8"><li>Unlimited AI Coach &amp; Ask AI</li><li>Advanced stats &amp; weak-topic analysis</li><li>Custom themes</li><li>Leaderboard with friends (soon)</li><li>Priority feature requests</li></ul>
+   <b>৳99/month</b><div class="row"><button id="proBtn" class="primary">Upgrade to Pro</button></div><p class="sub" id="proMsg"></p></div>
+  </div></div>
+  <div class="card"><b>👨‍💻 About the Creator</b>
+   <p class="sub">Made with ❤️ by <b>Ahnaf Shahriar</b> for students everywhere.</p>
+   <div class="row"><button id="creatorBtn" class="primary">Meet Ahnaf Shahriar</button></div></div>
   <div class="row"><button id="exportBtn">⬇ Export backup (JSON)</button>
   <button onclick="document.getElementById('importFile').click()">⬆ Import backup</button>
   <input id="importFile" type="file" accept=".json" hidden>
@@ -103,6 +145,19 @@ section.page{display:none}section.page.active{display:block}
   <p class="sub">Your data never leaves your device. Export a backup to move it to another phone or browser.</p>
  </section>
 </div>
+<footer>Exam Preparation Tracker · Created by <b>Ahnaf Shahriar</b> · Notre Dame College, Dhaka<br>
+<button id="creatorBtn2">About the Creator</button></footer>
+<div id="focusMode" class="hidden"><div>🎧 Focus Mode</div><div class="big" id="focusTimer">25:00</div>
+<div id="focusQuote" style="max-width:420px"></div>
+<div class="row"><button id="focusStart" class="primary">Start / Pause</button><button id="focusExit">Exit focus</button></div></div>
+<div id="creatorModal" class="modal hidden"><div class="box">
+<h2 style="margin-top:0">👨‍💻 Ahnaf Shahriar</h2>
+<p class="sub" style="line-height:1.8">Student at <b>Notre Dame College, Dhaka</b> (HSC 2028, Humanities).<br>
+Dream: University of Dhaka. Interested in technology, AI, design and building useful tools for students.<br>
+Motto: <i>“Consistency matters more than temporary motivation.”</i><br>
+This tracker is free for every student — if it helps you, share it with a friend. 🤝</p>
+<div class="row"><a href="https://github.com/ahnafshahriar888-spec" target="_blank"><button class="primary">GitHub profile</button></a>
+<button id="creatorClose">Close</button></div></div></div>
 <nav>
  <button data-page="home" class="active">🏠<br>Home</button>
  <button data-page="topics">📖<br>Topics</button>
@@ -225,6 +280,52 @@ coachBtn.onclick=async()=>{coachBtn.disabled=true;coachText.textContent="Your co
  catch{coachText.textContent=(weak.length?`Start with your weak topic: ${weak[0]}. Give it 25 focused minutes, then tick the stage you finished. `:"Add a topic or pick your next unfinished one and study it for 25 minutes. ")+`Your ${st.cur}-day streak is proof you can do this — protect it today. 🔥`}
  coachBtn.disabled=false};
 const _render=render;render=function(){_render();if(db)renderExtra()};
+
+
+// --- Student profile, photo, groups
+const GROUPS={"Science":["Bangla","English","ICT","Physics","Chemistry","Biology","Higher Mathematics"],
+"Arts / Humanities":["Bangla","English","ICT","Economics","Civics & Good Governance","Logic","Geography","History","Psychology","Social Work"],
+"Commerce":["Bangla","English","ICT","Accounting","Finance, Banking & Insurance","Business Organization & Management","Marketing","Statistics"]};
+photoInput.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{db.profile.photo=r.result;save()};r.readAsDataURL(f)};
+pfGroupBtn.onclick=()=>{const g=pfGroup.value;if(!g){pfGroupMsg.textContent="Select your group first.";return}
+ db.profile={...db.profile,inst:pfInst.value.trim(),cls:pfClass2.value.trim()||db.profile.cls,roll:pfRoll.value.trim(),section:pfSection.value.trim(),group:g};
+ let added=0;GROUPS[g].forEach(sub=>{if(!db.subjects.includes(sub)){db.subjects.push(sub);added++}});
+ pfGroupMsg.textContent=added?`Added ${added} ${g} subjects for you ✅`:"Your subjects are already added ✅";confetti();save()};
+// --- AI rate limit (Free: 10/day, Pro: unlimited)
+function aiUse(){const t=today();if(db.aiDate!==t){db.aiDate=t;db.aiCount=0}
+ if(db.plan==="pro")return true;if(db.aiCount>=10)return false;db.aiCount++;return true}
+function aiLeftText(){aiLeft.textContent=db.plan==="pro"?"⭐ Pro: unlimited AI.":`Free plan: ${Math.max(0,10-(db.aiDate===today()?db.aiCount:0))} AI questions left today.`}
+askBtn.onclick=async()=>{const q=askInput.value.trim();if(!q)return;
+ if(!aiUse()){askOut.textContent="Daily free AI limit reached (10/day). Upgrade to Pro for unlimited AI, or come back tomorrow. ⭐";save();return}
+ save();askBtn.disabled=true;askOut.textContent="Thinking… 🤔";
+ const pf=db.profile||{};
+ const prompt=`You are a friendly teacher. A student (${pf.cls||"school/college"}, ${pf.group||""}) asks: "${q}". Explain simply in easy English with one real-life example and one memory trick. Max 150 words.`;
+ try{const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)+"?model=openai");
+  if(!r.ok)throw 0;askOut.textContent=(await r.text()).trim()}
+ catch{askOut.textContent="Could not reach the AI right now. Check your internet and try again."}
+ askBtn.disabled=false};
+proBtn.onclick=()=>{proMsg.textContent="Pro payments are launching soon. For early access, contact the creator: Ahnaf Shahriar (GitHub: ahnafshahriar888-spec)."};
+creatorBtn.onclick=creatorBtn2.onclick=()=>creatorModal.classList.remove("hidden");
+creatorClose.onclick=()=>creatorModal.classList.add("hidden");
+// --- Breathing exercise
+let breathInt=null;
+breathBtn.onclick=()=>{if(breathInt){clearInterval(breathInt);breathInt=null;breathCircle.textContent="Ready?";breathCircle.style.transform="scale(1)";breathBtn.textContent="Start breathing (4-4-4-4)";return}
+ const steps=[["Breathe in…",1.35],["Hold…",1.35],["Breathe out…",1],["Hold…",1]];let i=0;
+ const step=()=>{breathCircle.textContent=steps[i][0];breathCircle.style.transform="scale("+steps[i][1]+")";i=(i+1)%4};
+ step();breathInt=setInterval(step,4000);breathBtn.textContent="Stop"};
+// --- Focus mode
+focusBtn.onclick=()=>{focusMode.classList.remove("hidden");focusQuote.textContent=QUOTES[new Date().getDate()%QUOTES.length];focusTimer.textContent=timer.textContent};
+focusExit.onclick=()=>focusMode.classList.add("hidden");
+focusStart.onclick=()=>timerBtn.click();
+setInterval(()=>{focusTimer.textContent=timer.textContent},500);
+// --- render student card + ai limit
+const _re=renderExtra;renderExtra=function(){_re();const pf=db.profile||{};
+ studentName.textContent=users[session]?.name||"Guest Student";
+ studentInfo.textContent=[pf.inst,pf.cls,pf.group,pf.roll?"Roll "+pf.roll:"",pf.section?"Section "+pf.section:""].filter(Boolean).join(" · ")||"Add your details in Profile";
+ if(pf.photo)avatarImg.src=pf.photo;
+ pfInst.value=pf.inst||"";pfClass2.value=pf.cls||"";pfRoll.value=pf.roll||"";pfSection.value=pf.section||"";pfGroup.value=pf.group||"";
+ aiLeftText()};
 
 if(session&&(session==="guest"||users[session]))showApp();
 setInterval(()=>{if(db)render()},60000);

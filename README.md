@@ -1,63 +1,58 @@
-# 📚 Exam Preparation Tracker
+# Exam Preparation Tracker
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2563eb)](https://ahnafshahriar888-spec.github.io/exam-preparation-tracker/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Made with HTML/CSS/JS](https://img.shields.io/badge/Made%20with-HTML%20%2F%20CSS%20%2F%20JS-orange)](#tech-stack)
-[![Mobile Friendly](https://img.shields.io/badge/Mobile-Friendly-22c55e)](#features)
+Hi, I'm **Ahnaf Shahriar**, a student at Notre Dame College, Dhaka. I built this tracker because I kept losing track of what I had studied, what was still weak, and how many days were left before my exams. Now it's free for every student.
 
-A free, student-friendly exam tracker for **any student, any subject, and any exam** — with accounts, study streaks, XP, exam countdowns and fully customizable subjects, topics and study stages.
+**Try it:** https://ahnafshahriar888-spec.github.io/exam-preparation-tracker/
 
-## 🚀 Live Demo
+Open it on your phone, make an account (or continue as guest), add your exam date, and start your streak.
 
-**https://ahnafshahriar888-spec.github.io/exam-preparation-tracker/**
+## What it does
 
-Open it on your phone, create an account (or continue as guest), add your next exam and start your streak.
+- **Your own account** — your subjects, topics and streak, saved on your device
+- **Study streak + XP + badges** — small rewards that keep you coming back every day
+- **Daily quest** — one clear target for today, with an XP reward
+- **AI Study Coach** — looks at your streak, weak topics, goal and next exam, then tells you what to study today
+- **Ask AI** — stuck on a topic? Get a simple explanation with an example (10 free questions/day)
+- **Auto subjects by group** — pick Science, Arts/Humanities or Commerce and your academic subjects are added for you
+- **Exam countdown** — always know exactly how long you have left
+- **Pomodoro + Focus Mode** — 25-minute focus timer with a distraction-free screen
+- **Pre-study relaxation** — guided box breathing and science-backed ways to calm your brain before studying
+- **Student profile** — your photo, institution, class, roll, section and goal on your home screen
+- **Phone friendly** — bottom navigation, dark/light mode, installable like an app
 
-## ✨ Features
+## Free and Pro
 
-- 👤 **Accounts** — create an account or use guest mode; each user gets their own tracker
-- 🔥 **Study streak system** — daily check-in, weekly streak calendar, best streak, XP and levels
-- ⏳ **Exam countdown** — live countdown to your next exam
-- 📖 **Fully customizable** — add any subjects, topics and study stages (Understand → Memorize → Practice → Revise, or your own)
-- 🎯 **Progress tracking** — overall and per-subject progress bars, weak-topic flags, notes, search & filters
-- 🍅 **Focus timer** — built-in 25-minute Pomodoro timer that earns XP
-- 📱 **Phone friendly** — mobile-first design with bottom navigation, dark/light mode, installable (PWA manifest)
-- 🤖 **AI Study Coach** — a free AI coach that reads your streak, weak topics, goal and next exam, then tells you exactly what to study today (with an offline fallback)
-- 🎯 **Daily quests, badges & confetti** — small rewards that make studying feel good
-- 🎓 **Personal profile** — your class, goal, hardest subject and daily target shape your whole experience
-- 🔒 **Private by design** — passwords are hashed (SHA-256) and all data stays in your own browser (`localStorage`); nothing is sent to a server
-- 💾 **Backup** — export/import your data as JSON to move between devices
+Everything above is free. **Pro (৳99/month, launching soon)** adds unlimited AI, advanced stats, custom themes and a friends leaderboard.
 
-## 🛠️ Tech Stack
+## How it works
 
-Plain HTML, CSS and JavaScript — no build step, no dependencies. Hosted free on GitHub Pages. The AI coach uses the free [Pollinations](https://pollinations.ai) text API (no key needed) and falls back to built-in advice offline.
+Plain HTML, CSS and JavaScript. No build step, no dependencies, hosted free on GitHub Pages. Your password is hashed and your data stays in your own browser — nothing is sent to a server. The AI features use the free [Pollinations](https://pollinations.ai) API and fall back to built-in advice when offline. Export a JSON backup anytime to move your data to another device.
 
-## ▶️ Run Locally
+## Run it locally
 
 ```bash
 git clone https://github.com/ahnafshahriar888-spec/exam-preparation-tracker.git
 cd exam-preparation-tracker
-# open index.html in your browser, or:
 python3 -m http.server 8000
 ```
 
-## 🗺️ Roadmap
+## Roadmap
 
-- [ ] Cloud accounts & sync across devices (Supabase/Firebase)
-- [ ] Leaderboard with friends
-- [ ] Study reminders / notifications
-- [ ] Shared subject templates (HSC, SSC, admission, etc.)
+- Cloud accounts and sync across devices
+- Leaderboard with friends
+- Study reminders
+- Ready-made subject templates (SSC, HSC, university admission)
 
-## 🤝 Contributing
+## Contributing
 
-Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+Found a bug or have an idea? Open an issue — I'd love to hear it. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## 📄 License
+## License
 
-[MIT](LICENSE) — free to use, share and improve.
+[MIT](LICENSE) — use it, share it, improve it.
 
 ---
 
-Built by [Ahnaf Shahriar](https://github.com/ahnafshahriar888-spec) · Notre Dame College, Dhaka
+Built by **Ahnaf Shahriar** · Notre Dame College, Dhaka · Dream: University of Dhaka
 
 > Consistency matters more than temporary motivation.
