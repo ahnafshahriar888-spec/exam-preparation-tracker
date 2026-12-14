@@ -134,10 +134,14 @@ footer{text-align:center;color:var(--muted);padding:22px 10px;font-size:14px}
    <div class="row"><button id="pfSave" class="primary">Save my profile</button><span class="sub" id="pfMsg"></span></div></div>
   <div class="card"><b>🎓 Student details</b>
    <div class="row"><input id="pfInst" placeholder="School / College / University name"></div>
-   <div class="row"><input id="pfClass2" placeholder="Class (e.g. HSC 2028 / Class 10)"><input id="pfRoll" placeholder="Roll"><input id="pfSection" placeholder="Section"></div>
-   <div class="row"><select id="pfGroup"><option value="">Select group</option><option>Science</option><option>Arts / Humanities</option><option>Commerce</option></select>
-   <button id="pfGroupBtn" class="primary">Auto-add my subjects</button></div>
-   <p class="sub" id="pfGroupMsg">Pick your group and we will add your academic subjects automatically.</p></div>
+   <div class="row"><input id="pfClass2" placeholder="Class (e.g. HSC 2028 / Class 10)"><input id="pfRoll" placeholder="Roll"><input id="pfSection" placeholder="Section"></div></div>
+  <div class="card"><b>📚 Select your subjects</b>
+   <p class="sub">Like Chorcha: pick your level and group first — then choose only <b>your</b> subjects. Not everyone has every subject!</p>
+   <div class="row"><select id="pfLevel"><option value="">Select level</option><option>School (Class 8-10)</option><option>SSC</option><option>HSC</option><option>University Admission</option><option>BCS / Job</option></select>
+   <select id="pfGroup"><option value="">Select group</option><option>Science</option><option>Arts / Humanities</option><option>Commerce</option></select></div>
+   <div id="subjectPicker"></div>
+   <div class="row"><button id="pfGroupBtn" class="primary">Save my subjects</button></div>
+   <p class="sub" id="pfGroupMsg">Compulsory subjects are added for everyone. Choose 3 main subjects + 1 separate 4th subject.</p></div>
   <div class="card"><b>💎 Plans</b><div class="row" style="align-items:stretch">
    <div class="plan"><b>Free</b><ul class="sub" style="line-height:1.8"><li>Unlimited subjects &amp; topics</li><li>Streak, XP, badges, quests</li><li>AI Coach + Ask AI: 10/day</li><li>Focus timer &amp; relaxation</li></ul><b>৳0 forever</b></div>
    <div class="plan pro"><b>⭐ Pro</b><ul class="sub" style="line-height:1.8"><li>Unlimited AI Coach &amp; Ask AI</li><li>Advanced stats &amp; weak-topic analysis</li><li>Custom themes</li><li>Leaderboard with friends (soon)</li><li>Priority feature requests</li></ul>
@@ -245,7 +249,7 @@ function render(){if(!db)return;
  const p=total?Math.round(done/total*100):0;pct.textContent=p+"%";bar.style.width=p+"%";
  subjectProgress.innerHTML=db.subjects.map(s=>{const ts=db.topics.filter(t=>t.subject===s);
   const dn=ts.reduce((a,t)=>a+db.stages.filter(x=>t.done[x]).length,0),tt=ts.length*db.stages.length,pp=tt?Math.round(dn/tt*100):0;
-  return`<div class="row"><span style="min-width:110px">${esc(s)}</span><div class="bar"><i style="width:${pp}%"></i></div><span>${pp}%</span></div>`}).join("");
+  return`<div class="row"><span style="min-width:110px">${esc(s)}${s===db.fourthSubject?" ⭐4th":""}</span><div class="bar"><i style="width:${pp}%"></i></div><span>${pp}%</span></div>`}).join("");
  const f=filter.value,q=search.value.toLowerCase(),shown=db.topics.filter(t=>(!f||t.subject===f)&&t.title.toLowerCase().includes(q));
  topicList.innerHTML=shown.length?"":'<div class="empty">No topics yet — add a subject, then add topics under it.</div>';
  [...shown].sort((a,b)=>b.weak-a.weak).forEach(t=>{const i=db.topics.indexOf(t),d=document.createElement("div");d.className="card";
@@ -315,10 +319,6 @@ photoInput.onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Ima
  c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
  db.profile=db.profile||{};db.profile.photo=c.toDataURL("image/jpeg",0.82);save();alert("Photo saved ✅")};
  img.onerror=()=>alert("That image could not be loaded. Try another photo.");img.src=url};
-pfGroupBtn.onclick=()=>{const g=pfGroup.value;if(!g){pfGroupMsg.textContent="Select your group first.";return}
- db.profile={...db.profile,inst:pfInst.value.trim(),cls:pfClass2.value.trim()||db.profile.cls,roll:pfRoll.value.trim(),section:pfSection.value.trim(),group:g};
- let added=0;GROUPS[g].forEach(sub=>{if(!db.subjects.includes(sub)){db.subjects.push(sub);added++}});
- pfGroupMsg.textContent=added?`Added ${added} ${g} subjects for you ✅`:"Your subjects are already added ✅";confetti();save()};
 // --- AI rate limit (Free: 10/day, Pro: unlimited)
 function aiUse(){const t=today();if(db.aiDate!==t){db.aiDate=t;db.aiCount=0}
  if(db.plan==="pro")return true;if(db.aiCount>=10)return false;db.aiCount++;return true}
@@ -335,6 +335,36 @@ askBtn.onclick=async()=>{const q=askInput.value.trim();if(!q)return;
 proBtn.onclick=()=>{proMsg.textContent="Pro payments are launching soon. For early access, contact the creator: Ahnaf Shahriar (GitHub: ahnafshahriar888-spec)."};
 ["pfInst","pfClass2","pfRoll","pfSection"].forEach(id=>$(id).addEventListener("change",()=>{
  db.profile={...(db.profile||{}),inst:pfInst.value.trim(),cls:pfClass2.value.trim(),roll:pfRoll.value.trim(),section:pfSection.value.trim()};save()}));
+
+// --- Subject selection (Chorcha-style: level -> group -> your subjects, 4th separate)
+const COMPULSORY=["Bangla","English","ICT"];
+const GROUP_SUBJECTS={
+"Science":["Physics","Chemistry","Biology","Higher Mathematics","Statistics","Agriculture","Psychology","Geography"],
+"Arts / Humanities":["Economics","Civics & Good Governance","Logic","Geography","History","Islamic History & Culture","Psychology","Social Work","Agriculture","Home Science","Arabic","Sanskrit"],
+"Commerce":["Accounting","Finance, Banking & Insurance","Business Organization & Management","Marketing","Statistics","Agriculture","Geography","Psychology"]};
+let pickMain=new Set(),pickFourth="";
+function renderPicker(){const g=pfGroup.value,box=subjectPicker;
+ if(!g){box.innerHTML='<p class="sub">Select your group to see subjects.</p>';return}
+ const subs=GROUP_SUBJECTS[g];
+ box.innerHTML=`<p class="sub"><b>Compulsory (for everyone):</b> ${COMPULSORY.map(c=>`<span class="chip">✅ ${c}</span>`).join(" ")}</p>
+ <p class="sub"><b>Choose your 3 main subjects</b> (${pickMain.size}/3):</p>
+ <div class="row">${subs.map(sub=>`<button type="button" class="${pickMain.has(sub)?"on":""}" onclick="pickSub('${sub.replaceAll("'","\\'")}')">${pickMain.has(sub)?"✅ ":""}${sub}</button>`).join("")}</div>
+ <p class="sub"><b>⭐ Choose your 4th subject</b> (separate, optional):</p>
+ <div class="row">${subs.filter(sub=>!pickMain.has(sub)).map(sub=>`<button type="button" class="${pickFourth===sub?"on":""}" onclick="pick4('${sub.replaceAll("'","\\'")}')">${pickFourth===sub?"⭐ ":""}${sub}</button>`).join("")}</div>`}
+function pickSub(sub){if(pickMain.has(sub))pickMain.delete(sub);
+ else{if(pickMain.size>=3){alert("You already chose 3 main subjects. Remove one first — your extra subject goes in the 4th subject slot.");return}
+ pickMain.add(sub);if(pickFourth===sub)pickFourth=""}renderPicker()}
+function pick4(sub){pickFourth=pickFourth===sub?"":sub;renderPicker()}
+pfGroup.onchange=()=>{pickMain=new Set();pickFourth="";renderPicker()};
+pfLevel.onchange=()=>{db.profile={...(db.profile||{}),level:pfLevel.value};save()};
+pfGroupBtn.onclick=()=>{const g=pfGroup.value;
+ if(!g){pfGroupMsg.textContent="Select your group first.";return}
+ if(pickMain.size!==3){pfGroupMsg.textContent=`Choose exactly 3 main subjects (you chose ${pickMain.size}).`;return}
+ db.profile={...(db.profile||{}),inst:pfInst.value.trim(),cls:pfClass2.value.trim()||db.profile.cls,roll:pfRoll.value.trim(),section:pfSection.value.trim(),group:g,level:pfLevel.value};
+ db.subjects=[...COMPULSORY,...pickMain,...(pickFourth?[pickFourth]:[])];
+ db.fourthSubject=pickFourth;
+ pfGroupMsg.textContent="Saved ✅ Your subjects: "+db.subjects.join(", ")+(pickFourth?` (⭐ 4th: ${pickFourth})`:"");
+ confetti();save()};
 creatorBtn.onclick=creatorBtn2.onclick=()=>creatorModal.classList.remove("hidden");
 creatorClose.onclick=()=>creatorModal.classList.add("hidden");
 // --- Breathing exercise
@@ -354,7 +384,9 @@ const _re=renderExtra;renderExtra=function(){_re();const pf=db.profile||{};
  studentInfo.textContent=[pf.inst,pf.cls,pf.group,pf.roll?"Roll "+pf.roll:"",pf.section?"Section "+pf.section:""].filter(Boolean).join(" · ")||"Add your details in Profile";
  if(pf.photo)avatarImg.src=pf.photo;
  [["pfInst",pf.inst],["pfClass2",pf.cls],["pfRoll",pf.roll],["pfSection",pf.section]].forEach(([id,v])=>{if(document.activeElement!==$(id))$(id).value=v||""});
- if(document.activeElement!==pfGroup)pfGroup.value=pf.group||"";
+ if(document.activeElement!==pfGroup&&pfGroup.value!==(pf.group||"")){pfGroup.value=pf.group||"";
+  pickMain=new Set((db.subjects||[]).filter(x=>!COMPULSORY.includes(x)&&x!==db.fourthSubject));pickFourth=db.fourthSubject||"";renderPicker()}
+ if(document.activeElement!==pfLevel)pfLevel.value=pf.level||"";
  aiLeftText()};
 
 if(session&&(session==="guest"||users[session]))showApp();
