@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exam Preparation Tracker</title>
+<meta name="description" content="A free, fully customizable exam preparation tracker for any student, any subject, and any exam.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#0f172a;color:#e2e8f0}
+.wrap{max-width:960px;margin:auto;padding:20px}h1{margin:8px 0}.sub{color:#94a3b8}
+.hero{background:linear-gradient(135deg,#1d4ed8,#7c3aed);border-radius:18px;padding:22px;margin:18px 0}
+.big{font-size:32px;font-weight:800}.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;margin:10px 0}
+h2{margin:22px 0 6px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+button{border:1px solid #475569;background:#0f172a;color:#e2e8f0;border-radius:999px;padding:7px 13px;cursor:pointer}
+button:hover{border-color:#94a3b8}button.on{background:#16a34a;border-color:#16a34a;color:#fff}
+button.weak.on{background:#dc2626;border-color:#dc2626}button.danger{color:#fca5a5}
+input,select{background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:8px;padding:8px}
+.bar{height:12px;background:#334155;border-radius:99px;overflow:hidden;flex:1}.bar i{display:block;height:100%;background:#22c55e;width:0}
+.topic{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.note{width:100%;margin-top:8px}
+.chip{background:#334155;border-radius:999px;padding:2px 10px;font-size:12px}.empty{color:#94a3b8;padding:14px;border:1px dashed #475569;border-radius:14px}
+</style></head><body><div class="wrap">
+<h1>📚 Exam Preparation Tracker</h1>
+<div class="sub">For any student, any subject, any exam — add your own exams, subjects and topics, and track them your way. Everything is saved in your browser.</div>
+
+<div class="hero"><div>Next exam</div><div class="big" id="nextName">No exam added yet</div><div id="countdown">Add your first exam below to start the countdown.</div></div>
+
+<div class="card"><div class="row" style="margin:0"><b>Overall progress: <span id="pct">0%</span></b><div class="bar"><i id="bar"></i></div></div></div>
+
+<h2>🗓️ My Exams</h2>
+<div class="row"><input id="examName" placeholder="Exam name (e.g. Physics Final)"><input id="examDate" type="datetime-local"><button id="addExam">+ Add exam</button></div>
+<div id="examList"></div>
+
+<h2>📖 Subjects &amp; Topics</h2>
+<div class="row">
+<input id="subjectName" placeholder="New subject (e.g. Biology)"><button id="addSubject">+ Add subject</button>
+</div>
+<div class="row">
+<select id="topicSubject"></select><input id="topicName" placeholder="New topic (e.g. Chapter 3: Cells)"><button id="addTopic">+ Add topic</button>
+<select id="filter"><option value="">All subjects</option></select>
+</div>
+<div class="row"><span class="sub">Study stages (click a topic's stage to mark it done). Customize:</span>
+<input id="stageName" placeholder="New stage (e.g. Mock Test)"><button id="addStage">+ Add stage</button></div>
+<div id="stageList" class="row"></div>
+<div id="topicList"></div>
+
+<h2>⚙️ Your Data</h2>
+<div class="row"><button id="exportBtn">⬇ Export backup (JSON)</button>
+<label><button onclick="document.getElementById('importFile').click()">⬆ Import backup</button></label>
+<input id="importFile" type="file" accept=".json" hidden>
+<button class="danger" id="resetBtn">Reset everything</button></div>
+<p class="sub">Your data never leaves your device — it is stored only in this browser (localStorage). Export a backup to move it to another device.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let db=JSON.parse(localStorage.getItem("examTrackerV2")||"null")||{exams:[],subjects:[],topics:[],stages:["Understand","Memorize","Practice","Revise"]};
+function save(){localStorage.setItem("examTrackerV2",JSON.stringify(db));render()}
+function esc(s){return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll('"',"&quot;")}
+function render(){
+ // countdown
+ const now=new Date(),up=db.exams.map(e=>({...e,d:new Date(e.at)-now})).filter(e=>e.d>0).sort((a,b)=>a.d-b.d)[0];
+ if(up){nextName.textContent=up.name;const m=Math.floor(up.d/60000);
+  countdown.textContent=`${Math.floor(m/1440)} days ${Math.floor(m%1440/60)} hours ${m%60} minutes left · ${new Date(up.at).toLocaleString()}`}
+ else{nextName.textContent=db.exams.length?"All exams done 🎉":"No exam added yet";
+  countdown.textContent=db.exams.length?"Add your next exam below.":"Add your first exam below to start the countdown."}
+ // exams
+ examList.innerHTML=db.exams.length?"":'<div class="empty">No exams yet.</div>';
+ [...db.exams].sort((a,b)=>new Date(a.at)-new Date(b.at)).forEach(e=>{const i=db.exams.indexOf(e),d=document.createElement("div");d.className="card";
+  d.innerHTML=`<div class="topic"><b>${esc(e.name)}</b><span class="sub">${new Date(e.at).toLocaleString()}</span>
+  <button class="danger" onclick="delExam(${i})">Delete</button></div>`;examList.appendChild(d)});
+ // subjects
+ const keepF=filter.value,keepT=topicSubject.value;
+ filter.innerHTML='<option value="">All subjects</option>'+db.subjects.map(s=>`<option>${esc(s)}</option>`).join("");
+ topicSubject.innerHTML=db.subjects.map(s=>`<option>${esc(s)}</option>`).join("");
+ filter.value=db.subjects.includes(keepF)?keepF:"";topicSubject.value=db.subjects.includes(keepT)?keepT:(db.subjects[0]||"");
+ // stages
+ stageList.innerHTML=db.stages.map((s,i)=>`<span class="chip">${esc(s)} <a href="#" onclick="delStage(${i});return false" style="color:#fca5a5;text-decoration:none">✕</a></span>`).join("");
+ // topics + progress
+ let done=0,total=db.topics.length*db.stages.length;
+ db.topics.forEach(t=>done+=db.stages.filter(s=>t.done[s]).length);
+ const p=total?Math.round(done/total*100):0;pct.textContent=p+"%";bar.style.width=p+"%";
+ const f=filter.value,shown=db.topics.filter(t=>!f||t.subject===f);
+ topicList.innerHTML=shown.length?"":'<div class="empty">No topics yet — add a subject, then add topics under it.</div>';
+ [...shown].sort((a,b)=>b.weak-a.weak).forEach(t=>{const i=db.topics.indexOf(t),d=document.createElement("div");d.className="card";
+  d.innerHTML=`<div class="topic"><span><span class="chip">${esc(t.subject)}</span> <b>${esc(t.title)}</b></span><span>
+  ${db.stages.map(s=>`<button class="${t.done[s]?'on':''}" onclick="tog(${i},'${esc(s).replaceAll("'","\\'")}')">${esc(s)}</button>`).join(" ")}
+  <button class="weak ${t.weak?'on':''}" onclick="weak(${i})">Weak</button>
+  <button class="danger" onclick="delTopic(${i})">Delete</button></span></div>
+  <input class="note" placeholder="Notes..." value="${esc(t.note||"")}" onchange="note(${i},this.value)">`;
+  topicList.appendChild(d)});
+}
+function tog(i,s){db.topics[i].done[s]=!db.topics[i].done[s];save()}
+function weak(i){db.topics[i].weak=!db.topics[i].weak;save()}
+function note(i,v){db.topics[i].note=v;save()}
+function delExam(i){db.exams.splice(i,1);save()}
+function delTopic(i){db.topics.splice(i,1);save()}
+function delStage(i){db.topics.forEach(t=>delete t.done[db.stages[i]]);db.stages.splice(i,1);save()}
+addExam.onclick=()=>{if(examName.value.trim()&&examDate.value){db.exams.push({name:examName.value.trim(),at:examDate.value});examName.value="";examDate.value="";save()}
+ else alert("Please enter an exam name and date/time.")};
+addSubject.onclick=()=>{const s=subjectName.value.trim();if(s&&!db.subjects.includes(s)){db.subjects.push(s);subjectName.value="";save()}};
+addTopic.onclick=()=>{if(!db.subjects.length){alert("Add a subject first.");return}
+ if(topicName.value.trim()){db.topics.push({subject:topicSubject.value,title:topicName.value.trim(),done:{},weak:false,note:""});topicName.value="";save()}};
+addStage.onclick=()=>{const s=stageName.value.trim();if(s&&!db.stages.includes(s)){db.stages.push(s);stageName.value="";save()}};
+filter.onchange=render;
+exportBtn.onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.download="exam-tracker-backup.json";a.click()};
+importFile.onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{db=JSON.parse(t);save()}catch{alert("That file is not a valid backup.")}})};
+resetBtn.onclick=()=>{if(confirm("Delete all exams, subjects and topics?")){db={exams:[],subjects:[],topics:[],stages:["Understand","Memorize","Practice","Revise"]};save()}};
+render();setInterval(render,60000);
+</script></body></html>
