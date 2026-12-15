@@ -54,6 +54,14 @@ section.page.active{animation:pageIn .35s ease both}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .feat{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.card{animation:cardIn .45s ease both}.card:nth-child(2){animation-delay:.05s}.card:nth-child(3){animation-delay:.1s}.card:nth-child(4){animation-delay:.15s}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:none}}
+#streak{display:inline-block;animation:flame 1.6s ease-in-out infinite}
+@keyframes flame{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.bar i{transition:width .8s cubic-bezier(.22,1,.36,1)}
+.helpItem{padding:10px 0;border-bottom:1px solid var(--line)}.helpItem:last-child{border:0}
+#focusMode.rotated{transform:rotate(90deg);width:100vh;height:100vw;left:50%;top:50%;translate:-50% -50%}
 </style></head><body>
 
 <div id="auth">
@@ -179,6 +187,16 @@ section.page.active{animation:pageIn .35s ease both}
 
  <section class="page" id="page-more">
   <h2>🚀 More Tools</h2>
+  <div class="card"><b>🧭 Guide — konta ki kajer jonno?</b>
+   <div class="helpItem"><b>🏠 Home</b><br><span class="sub">Tomar dashboard: porer exam countdown, streak, XP, daily quest, AI coach, relaxation ar focus timer.</span></div>
+   <div class="helpItem"><b>📖 Topics</b><br><span class="sub">Subject onujayi chapter/topic add kore Bujha → Mone Rakha → Practice → Revise stage tick dao. Weak topic alada mark koro.</span></div>
+   <div class="helpItem"><b>🗓️ Exams</b><br><span class="sub">Exam-er date bosao, countdown auto dekhabe konta age.</span></div>
+   <div class="helpItem"><b>🚀 More</b><br><span class="sub">Chapter template, MCQ practice, AI note, revision reminder, past paper, leaderboard, streak freeze, report card, cloud sync.</span></div>
+   <div class="helpItem"><b>👤 Profile</b><br><span class="sub">Tomar info, photo, group onujayi subject selection (3 main + 1 fourth), plan ar data backup.</span></div>
+   <div class="helpItem"><b>🔥 Streak</b><br><span class="sub">Protidin ontoto ektu porlei streak barbe. Ekdin miss hole streak freeze diye bachao.</span></div>
+   <div class="helpItem"><b>🤖 AI Coach / Ask AI</b><br><span class="sub">Coach bole ajke ki porba; Ask AI diye jekono topic bujhe nao. Free-te dine 10ta AI question.</span></div>
+   <div class="row"><button id="tourBtn" class="primary">▶️ Start quick tour</button></div></div>
+
   <div class="card"><b>📚 Chapter Templates</b>
    <p class="sub">Add ready-made chapters for your subjects in one tap.</p>
    <div class="row"><select id="tplSubject"></select><button id="tplBtn" class="primary">Add chapters</button></div>
@@ -222,7 +240,7 @@ section.page.active{animation:pageIn .35s ease both}
 <button id="creatorBtn2">About the Creator</button> <a href="https://gamma.app/docs/-8653kwrj8mm5yox" target="_blank"><button>🌐 Creator's Portfolio</button></a></footer>
 <div id="focusMode" class="hidden"><div>🎧 Focus Mode</div><div class="big" id="focusTimer">25:00</div>
 <div id="focusQuote" style="max-width:420px"></div>
-<div class="row"><button id="focusStart" class="primary">Start / Pause</button><button id="focusExit">Exit focus</button></div></div>
+<div class="row"><button id="focusStart" class="primary">Start / Pause</button><button id="rotateBtn">🔄 Rotate screen</button><button id="focusExit">Exit focus</button></div></div>
 <div id="creatorModal" class="modal hidden"><div class="box">
 <h2 style="margin-top:0">👨‍💻 Ahnaf Shahriar</h2>
 <p class="sub" style="line-height:1.8">Student at <b>Notre Dame College, Dhaka</b> (HSC 2028, Humanities).<br>
@@ -609,6 +627,31 @@ bkashBtn.onclick=()=>{const trx=bkashTrx.value.trim();
  db.proRequest={trx,at:new Date().toISOString()};save();
  bkashMsg.textContent="Submitted ✅ Ahnaf will verify your payment and unlock Pro. Keep your Transaction ID: "+trx};
 const _re2=renderExtra;renderExtra=function(){_re2();fillMore()};
+
+
+// --- Guide tour, fullscreen pomodoro, rotate
+const TOUR=[["home","🏠 Home","Ekhane countdown, streak, quest ar AI coach paba."],
+["topics","📖 Topics","Subject-er chapter add kore stage tick dao."],
+["exams","🗓️ Exams","Exam-er date bosao, countdown dekhabe."],
+["more","🚀 More","MCQ, AI note, revision, leaderboard shoho sob tool."],
+["profile","👤 Profile","Tomar info, photo ar subject selection ekhane."]];
+tourBtn.onclick=async()=>{for(const[page,title,text]of TOUR){
+ document.querySelector(`nav button[data-page="${page}"]`).click();
+ await new Promise(r=>setTimeout(r,350));alert(title+"\n\n"+text)}
+ document.querySelector('nav button[data-page="home"]').click()};
+async function goFullscreen(el){try{await (el||document.documentElement).requestFullscreen()}catch{}}
+focusBtn.onclick=async()=>{focusMode.classList.remove("hidden");focusQuote.textContent=QUOTES[new Date().getDate()%QUOTES.length];
+ focusTimer.textContent=timer.textContent;await goFullscreen(focusMode)};
+focusExit.onclick=async()=>{focusMode.classList.add("hidden");focusMode.classList.remove("rotated");
+ try{if(document.fullscreenElement)await document.exitFullscreen()}catch{}};
+rotateBtn.onclick=async()=>{try{
+  const type=screen.orientation?.type||"";
+  await screen.orientation.lock(type.startsWith("landscape")?"portrait":"landscape");
+ }catch{focusMode.classList.toggle("rotated")}};
+const _timerBtn=timerBtn.onclick;
+timerBtn.onclick=async()=>{const starting=!int;_timerBtn();
+ if(starting){focusMode.classList.remove("hidden");focusQuote.textContent=QUOTES[new Date().getDate()%QUOTES.length];
+  await goFullscreen(focusMode)}};
 
 if(session&&(session==="guest"||users[session])){showApp();checkReminders()}
 setInterval(()=>{if(db&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName))render()},60000);
