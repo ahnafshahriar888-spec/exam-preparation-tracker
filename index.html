@@ -70,6 +70,11 @@ section.page.active{animation:pageIn .35s ease both}
 .proCard.locked>*:not(.lockVeil){filter:blur(3px);pointer-events:none;user-select:none}
 .lockVeil{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;
 background:rgba(15,23,42,.45);backdrop-filter:blur(2px);border-radius:18px;color:#fff;text-align:center;padding:16px;z-index:2}
+
+.subjCard{border-radius:18px;padding:16px;color:#fff;overflow:hidden;position:relative}
+.subjIcon{font-size:34px;display:inline-block;animation:floaty 3s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.subjIcon,.card,#streak{animation:none}}
 </style></head><body>
 
 <div id="auth">
@@ -735,6 +740,42 @@ function applyProLocks(){const pro=db.plan==="pro";
    <button class="primary" onclick="document.querySelector('[data-page=profile]').click();setTimeout(()=>document.getElementById('plans').scrollIntoView({behavior:'smooth'}),300)">⭐ See Pro plan</button>`;
    card.appendChild(veil)}})}
 const _re4=renderExtra;renderExtra=function(){_re4();applyProLocks()};
+
+
+// --- Subject-wise themes + animation
+const SUBJ_THEME={
+"Bangla":["📖","linear-gradient(135deg,#16a34a,#065f46)"],
+"English":["🔤","linear-gradient(135deg,#2563eb,#1e3a8a)"],
+"ICT":["💻","linear-gradient(135deg,#0891b2,#164e63)"],
+"Economics":["📈","linear-gradient(135deg,#d97706,#92400e)"],
+"Civics & Good Governance":["🏛️","linear-gradient(135deg,#7c3aed,#4c1d95)"],
+"Logic":["🧩","linear-gradient(135deg,#db2777,#831843)"],
+"Geography":["🌍","linear-gradient(135deg,#059669,#134e4a)"],
+"Physics":["⚛️","linear-gradient(135deg,#4f46e5,#312e81)"],
+"Chemistry":["🧪","linear-gradient(135deg,#0d9488,#134e4a)"],
+"Biology":["🧬","linear-gradient(135deg,#65a30d,#365314)"],
+"Higher Mathematics":["∑","linear-gradient(135deg,#9333ea,#581c87)"],
+"Mathematics":["∑","linear-gradient(135deg,#9333ea,#581c87)"],
+"Accounting":["🧮","linear-gradient(135deg,#b45309,#78350f)"],
+"History":["🏺","linear-gradient(135deg,#a16207,#713f12)"],
+"Psychology":["🧠","linear-gradient(135deg,#e11d48,#881337)"],
+"Islamic Studies":["☪️","linear-gradient(135deg,#15803d,#14532d)"]};
+function subjTheme(name){return SUBJ_THEME[name]||["📚","linear-gradient(135deg,#f97316,#dc2626)"]}
+function renderSubjectCards(){let host=document.getElementById("subjectCards");
+ if(!host){host=document.createElement("div");host.id="subjectCards";
+  host.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0";
+  const topicsPage=document.getElementById("page-topics");
+  topicsPage.insertBefore(host,topicsPage.children[1])}
+ host.innerHTML=db.subjects.map(sub=>{const[icon,bg]=subjTheme(sub);
+  const ts=db.topics.filter(t=>t.subject===sub);
+  const done=ts.filter(t=>db.stages.every(st=>t.done[st])).length;
+  const pct=ts.length?Math.round(done/ts.length*100):0;
+  return`<div class="subjCard" style="background:${bg}">
+   <span class="subjIcon">${icon}</span>
+   <div style="font-weight:800;font-size:18px">${esc(sub)}</div>
+   <div style="opacity:.9">${done}/${ts.length} topics · ${pct}%</div>
+   <div class="bar" style="background:rgba(255,255,255,.3)"><i style="width:${pct}%;background:#fff"></i></div></div>`}).join("")}
+const _re5=renderExtra;renderExtra=function(){_re5();renderSubjectCards()};
 
 if(session&&(session==="guest"||users[session])){showApp();checkReminders()}
 setInterval(()=>{if(db&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName))render()},60000);
