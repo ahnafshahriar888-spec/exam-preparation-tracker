@@ -444,8 +444,7 @@ coachBtn.onclick=async()=>{if(!aiUse()){coachText.textContent="Daily free AI lim
  const pf=db.profile||{};
  const ctx=`Student: ${users[session]?.name||"a student"}, class/level: ${pf.cls||"unknown"}, goal: ${pf.goal||"do well in exams"}, hardest subject: ${pf.weak||"unknown"}, daily study target: ${pf.mins||30} minutes. Streak: ${st.cur} days. XP: ${db.xp}. Next exam: ${nx?nx.name+" on "+new Date(nx.at).toDateString():"none added"}. Weak topics: ${weak.join("; ")||"none"}. Unfinished topics: ${left.join("; ")||"none"}.`;
  const prompt="You are a warm, encouraging study coach for a school/college student. Based on this data, give a short personal plan for today: 1) one kind sentence using their name/goal, 2) exactly what to study first and for how long, 3) one memory trick, 4) one motivating line about their streak. Max 120 words, simple English, no headings. Data: "+ctx;
- try{const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)+"?model=openai");
-  if(!r.ok)throw 0;const t=(await r.text()).trim();if(!t)throw 0;coachText.textContent=t}
+ try{const t=await aiText(prompt);coachText.textContent=t}
  catch{aiRefund();coachText.textContent=(weak.length?`Start with your weak topic: ${weak[0]}. Give it 25 focused minutes, then tick the stage you finished. `:"Add a topic or pick your next unfinished one and study it for 25 minutes. ")+`Your ${st.cur}-day streak is proof you can do this — protect it today. 🔥`}
  coachBtn.disabled=false};
 const _render=render;render=function(){_render();if(db)renderExtra()};
@@ -473,9 +472,8 @@ askBtn.onclick=async()=>{const q=askInput.value.trim();if(!q){askOut.textContent
  save();askBtn.disabled=true;askOut.textContent="Thinking… 🤔";
  const pf=db.profile||{};
  const prompt=`You are a friendly teacher. A student (${pf.cls||"school/college"}, ${pf.group||""}) asks: "${q}". Explain simply in easy English with one real-life example and one memory trick. Max 150 words.`;
- try{const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)+"?model=openai");
-  if(!r.ok)throw 0;askOut.textContent=(await r.text()).trim()}
- catch{aiRefund();save();askOut.textContent="The free AI is busy right now (daily limit on the free service). Your question was NOT counted — try again in a little while. Meanwhile: break the topic into small parts, read one part, close the book and explain it aloud in your own words."}
+ try{askOut.textContent=await aiText(prompt)}
+ catch{aiRefund();save();askOut.textContent="Something went wrong — your question was NOT counted. Try again."}
  askBtn.disabled=false};
 proBtn.onclick=()=>{alert("⭐ Pro is launching soon!\n\nFor early access, contact the creator Ahnaf Shahriar on GitHub: ahnafshahriar888-spec");proMsg.textContent="Pro payments are launching soon. For early access, contact the creator: Ahnaf Shahriar (GitHub: ahnafshahriar888-spec)."};
 ["pfInst","pfClass2","pfRoll","pfSection"].forEach(id=>$(id).addEventListener("input",()=>{
@@ -620,8 +618,17 @@ reportBtn.onclick=()=>{const st=streaks(),done=db.topics.filter(t=>db.stages.eve
  const url=c.toDataURL("image/png");
  reportBox.innerHTML=`<img src="${url}" style="width:100%;border-radius:16px;margin-top:10px">
  <div class="row"><a href="${url}" download="my-study-week.png"><button class="primary">⬇ Download / Share</button></a></div>`;confetti()};
-async function aiText(prompt){const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)+"?model=openai");
- if(!r.ok)throw 0;const t=(await r.text()).trim();if(!t)throw 0;return t}
+async function aiText(prompt){
+ const urls=["https://text.pollinations.ai/"+encodeURIComponent(prompt)+"?model=openai",
+  "https://text.pollinations.ai/"+encodeURIComponent(prompt),
+  "https://text.pollinations.ai/"+encodeURIComponent(prompt)+"?model=mistral"];
+ for(const u of urls){try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),20000);
+   const r=await fetch(u,{signal:ctl.signal});
+   if(r.ok){const t=(await r.text()).trim();if(t&&!/limit|error/i.test(t.slice(0,60)))return t}}catch{}}
+ // offline fallback so the student always gets a reply
+ const topic=(prompt.match(/"([^"]+)"/)||[])[1]||"your topic";
+ if(/^\s*(hi|hello|hey|assalamu)/i.test(topic))return "Hi! 👋 Ami tomar AI study coach. Jekono topic likho — jemon 'Economics: Demand' — ami sohoj kore bujhiye dibo.";
+ return `📚 ${topic} — sohoj kore bujho:\n\n1️⃣ Age definition-ta nijer bhashay bolo.\n2️⃣ Ekta real-life example khujo.\n3️⃣ Book bondho kore mone mone kauke bujhaccho emon bhabe bolo.\n4️⃣ 3ta keyword likhe rakho, kal revision-e kaj lagbe.\n\n(Free AI ekhon busy, tai offline guide dilam — ektu pore abar ask korle full AI answer paba.)`}
 mcqBtn.onclick=async()=>{const topic=mcqTopic.value.trim();
  if(!topic){mcqBox.innerHTML='<p class="sub">Type a topic first 🙂</p>';return}
  if(!aiUse()){mcqBox.innerHTML='<p class="sub">Daily free AI limit reached. Pro = unlimited ⭐</p>';save();return}
