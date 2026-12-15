@@ -235,7 +235,7 @@ nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
    <div class="helpItem"><b>🚀 Study Hub</b><br><span class="sub">Chapter template, MCQ practice, AI note, revision reminder, past paper, leaderboard, streak freeze, report card, cloud sync.</span></div>
    <div class="helpItem"><b>👤 Profile</b><br><span class="sub">Tomar info, photo, group onujayi subject selection (3 main + 1 fourth), plan ar data backup.</span></div>
    <div class="helpItem"><b>🔥 Streak</b><br><span class="sub">Protidin ontoto ektu porlei streak barbe. Ekdin miss hole streak freeze diye bachao.</span></div>
-   <div class="helpItem"><b>🤖 AI Coach / Ask AI</b><br><span class="sub">Coach bole ajke ki porba; Ask AI diye jekono topic bujhe nao. Free-te dine 10ta AI question.</span></div>
+   <div class="helpItem"><b>🤖 AI Coach / Ask AI</b><br><span class="sub">Coach bole ajke ki porba; Ask AI diye jekono topic bujhe nao. Free-te dine 5ta AI question.</span></div>
    <div class="row"><button id="tourBtn" class="primary">▶️ Start quick tour</button></div></div>
 
   <div class="card"><b>✨ Gemini AI</b>
@@ -436,7 +436,7 @@ function renderExtra(){const q=quest();questText.textContent=q.text+(db.questCla
 questBtn.onclick=()=>{db.questClaimed=today();db.xp+=30;confetti();save()};
 pfSave.onclick=()=>{db.profile={...(db.profile||{}),cls:pfClass.value.trim(),goal:pfGoal.value.trim(),weak:pfWeak.value.trim(),mins:pfMins.value};
  pfMsg.textContent="Saved — your coach will use this. ✅";save()};
-coachBtn.onclick=async()=>{if(!aiUse()){coachText.textContent="Daily free AI limit reached (10/day). Upgrade to Pro for unlimited AI, or come back tomorrow. ⭐";save();return}
+coachBtn.onclick=async()=>{if(!aiUse()){coachText.textContent="Daily free AI limit reached (5/day). Upgrade to Pro for unlimited AI, or come back tomorrow. ⭐";save();return}
  save();coachBtn.disabled=true;coachText.textContent="Your coach is thinking… 🤔";
  const st=streaks(),weak=db.topics.filter(t=>t.weak).map(t=>t.subject+": "+t.title).slice(0,5);
  const left=db.topics.filter(t=>!db.stages.every(s=>t.done[s])).slice(0,5).map(t=>t.subject+": "+t.title);
@@ -465,11 +465,11 @@ photoInput.onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Ima
 function aiQuota(){const q=JSON.parse(localStorage.getItem("etAiQuota")||"{}");
  return q.date===today()?q:{date:today(),count:0}}
 function aiUse(){if(db.plan==="pro")return true;const q=aiQuota();
- if(q.count>=10)return false;q.count++;localStorage.setItem("etAiQuota",JSON.stringify(q));return true}
+ if(q.count>=5)return false;q.count++;localStorage.setItem("etAiQuota",JSON.stringify(q));return true}
 function aiRefund(){const q=aiQuota();q.count=Math.max(0,q.count-1);localStorage.setItem("etAiQuota",JSON.stringify(q))}
-function aiLeftText(){aiLeft.textContent=db.plan==="pro"?"⭐ Pro: unlimited AI.":`Free plan: ${Math.max(0,10-aiQuota().count)} AI questions left today.`}
+function aiLeftText(){aiLeft.textContent=db.plan==="pro"?"⭐ Pro: unlimited AI.":`Free plan: ${Math.max(0,5-aiQuota().count)} AI questions left today.`}
 askBtn.onclick=async()=>{const q=askInput.value.trim();if(!q){askOut.textContent="Type your question first 🙂";return}
- if(!aiUse()){askOut.textContent="Daily free AI limit reached (10/day). Upgrade to Pro for unlimited AI, or come back tomorrow. ⭐";save();return}
+ if(!aiUse()){askOut.textContent="Daily free AI limit reached (5/day). Upgrade to Pro for unlimited AI, or come back tomorrow. ⭐";save();return}
  save();askBtn.disabled=true;askOut.textContent="Thinking… 🤔";
  const pf=db.profile||{};
  const prompt=`You are a friendly teacher. A student (${pf.cls||"school/college"}, ${pf.group||""}) asks: "${q}". Explain simply in easy English with one real-life example and one memory trick. Max 150 words.`;
@@ -764,7 +764,7 @@ function applyProLocks(){const pro=db.plan==="pro";
   card.querySelector(".lockVeil")?.remove();card.classList.toggle("locked",!pro);
   if(!pro){const veil=document.createElement("div");veil.className="lockVeil";
    veil.innerHTML=`<div style="font-size:34px">🔒</div><b>Pro feature</b>
-   <span>Free-te tracking, streak, chapter template ar dine 10ta AI question paba.<br>Eta unlock korte Pro nao — Tk 99/month.</span>
+   <span>Free-te tracking, streak, chapter template ar dine 5ta AI question paba.<br>Eta unlock korte Pro nao — Tk 99/month.</span>
    <button class="primary" onclick="document.querySelector('[data-page=profile]').click();setTimeout(()=>document.getElementById('plans').scrollIntoView({behavior:'smooth'}),300)">⭐ See Pro plan</button>`;
    card.appendChild(veil)}})}
 const _re4=renderExtra;renderExtra=function(){_re4();applyProLocks()};
