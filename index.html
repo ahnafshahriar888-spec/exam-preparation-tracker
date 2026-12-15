@@ -65,6 +65,11 @@ section.page.active{animation:pageIn .35s ease both}
 
 .card{transform-style:preserve-3d;will-change:transform}
 .stat b{text-shadow:0 4px 14px rgba(0,0,0,.25)}
+
+.proCard{position:relative}
+.proCard.locked>*:not(.lockVeil){filter:blur(3px);pointer-events:none;user-select:none}
+.lockVeil{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;
+background:rgba(15,23,42,.45);backdrop-filter:blur(2px);border-radius:18px;color:#fff;text-align:center;padding:16px;z-index:2}
 </style></head><body>
 
 <div id="auth">
@@ -204,36 +209,36 @@ section.page.active{animation:pageIn .35s ease both}
    <p class="sub">Use Google Gemini for smarter AI Coach, Ask AI, MCQ and notes. Get a free key from Google AI Studio (aistudio.google.com), paste it here — it stays only in your browser, never in the public code.</p>
    <div class="row"><input id="geminiKey" type="password" placeholder="Gemini API key"><button id="geminiSave" class="primary">Save key</button><button id="geminiTest">Test</button></div>
    <p class="sub" id="geminiMsg"></p></div>
-  <div class="card"><b>📈 Your Week in Numbers</b><canvas id="weekChart" width="640" height="220" style="width:100%"></canvas>
+  <div class="card proCard"><b>📈 Your Week in Numbers</b> <span class="chip">⭐ PRO</span><canvas id="weekChart" width="640" height="220" style="width:100%"></canvas>
    <p class="sub" id="weekStats"></p></div>
   <div class="card"><b>📚 Chapter Templates</b>
    <p class="sub">Add ready-made chapters for your subjects in one tap.</p>
    <div class="row"><select id="tplSubject"></select><button id="tplBtn" class="primary">Add chapters</button></div>
    <p class="sub" id="tplMsg"></p></div>
-  <div class="card"><b>📝 MCQ Practice</b>
+  <div class="card proCard"><b>📝 MCQ Practice</b> <span class="chip">⭐ PRO</span>
    <p class="sub">AI makes 5 MCQs from any topic. Counts toward your daily AI limit.</p>
    <div class="row"><input id="mcqTopic" placeholder="Topic (e.g. Economics: Demand)"><button id="mcqBtn" class="primary">Start MCQ</button></div>
    <div id="mcqBox"></div></div>
-  <div class="card"><b>🧠 AI Note Maker</b>
+  <div class="card proCard"><b>🧠 AI Note Maker</b> <span class="chip">⭐ PRO</span>
    <p class="sub">Short note + keyword chain for any topic.</p>
    <div class="row"><input id="noteTopic" placeholder="Topic (e.g. Flow Chart rules)"><button id="noteBtn" class="primary">Make note</button></div>
    <p class="sub" id="noteOut" style="white-space:pre-wrap"></p></div>
   <div class="card"><b>🔁 Revision Due</b><div id="revisionList"></div></div>
   <div class="card"><b>📄 Past Paper Tracker</b>
    <div class="row"><select id="ppSubject"></select></div><div class="row" id="ppYears"></div></div>
-  <div class="card"><b>🏆 Leaderboard</b><div id="leaderList"></div>
+  <div class="card proCard"><b>🏆 Leaderboard</b> <span class="chip">⭐ PRO</span><div id="leaderList"></div>
    <div class="row"><input id="friendName" placeholder="Friend name"><input id="friendXp" type="number" placeholder="Friend XP"><button id="friendBtn">Add friend</button></div></div>
   <div class="card"><b>🧊 Streak Freeze</b>
    <p class="sub" id="freezeMsg"></p>
    <div class="row"><button id="freezeBtn" class="primary">Use streak freeze</button></div></div>
-  <div class="card"><b>📊 Weekly Report Card</b>
+  <div class="card proCard"><b>📊 Weekly Report Card</b> <span class="chip">⭐ PRO</span>
    <p class="sub">Make a shareable card of your week.</p>
    <div class="row"><button id="reportBtn" class="primary">Create report card</button></div>
    <div id="reportBox"></div></div>
   <div class="card"><b>🔔 Reminders</b>
    <p class="sub">Get a reminder before your streak breaks and before exams.</p>
    <div class="row"><button id="remindBtn" class="primary">Turn on reminders</button><span class="sub" id="remindMsg"></span></div></div>
-  <div class="card"><b>☁️ Cloud Sync (Supabase)</b>
+  <div class="card proCard"><b>☁️ Cloud Sync (Supabase)</b> <span class="chip">⭐ PRO</span>
    <p class="sub">Create a free project at supabase.com, run the SQL below in its SQL editor, then paste your project URL and anon key here.</p>
    <p class="sub"><code>create table tracker_data(email text primary key, data jsonb); alter table tracker_data enable row level security; create policy "open" on tracker_data for all using(true) with check(true);</code></p>
    <div class="row"><input id="sbUrl" placeholder="https://xxxx.supabase.co"><input id="sbKey" placeholder="Anon public key"></div>
@@ -718,6 +723,18 @@ function drawWeek(){const c=weekChart;if(!c)return;const x=c.getContext("2d");x.
   x.fillText(n,bx+26,208);x.fillText(on?"🔥":"·",bx+26,168-h)});
  weekStats.textContent=`Active ${active}/7 days this week · ${db.xp} XP total · ${db.topics.length} topics tracked`}
 const _re3=renderExtra;renderExtra=function(){_re3();drawWeek()};
+
+
+// --- Free vs Pro locking
+function applyProLocks(){const pro=db.plan==="pro";
+ document.querySelectorAll(".proCard").forEach(card=>{
+  card.querySelector(".lockVeil")?.remove();card.classList.toggle("locked",!pro);
+  if(!pro){const veil=document.createElement("div");veil.className="lockVeil";
+   veil.innerHTML=`<div style="font-size:34px">🔒</div><b>Pro feature</b>
+   <span>Free-te tracking, streak, chapter template ar dine 10ta AI question paba.<br>Eta unlock korte Pro nao — Tk 99/month.</span>
+   <button class="primary" onclick="document.querySelector('[data-page=profile]').click();setTimeout(()=>document.getElementById('plans').scrollIntoView({behavior:'smooth'}),300)">⭐ See Pro plan</button>`;
+   card.appendChild(veil)}})}
+const _re4=renderExtra;renderExtra=function(){_re4();applyProLocks()};
 
 if(session&&(session==="guest"||users[session])){showApp();checkReminders()}
 setInterval(()=>{if(db&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName))render()},60000);
