@@ -226,6 +226,16 @@ nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
   <p class="sub">Your data never leaves your device. Export a backup to move it to another phone or browser.</p>
  </section>
 
+
+ <section class="page" id="page-ai">
+  <h2>🤖 AI Teacher</h2>
+  <div class="card"><b>Subject select kore proshno koro</b>
+   <p class="sub">Sudhu porashona-r proshno. Azira/onno proshno korle AI uttor dibe na. <span id="aiPageLeft"></span></p>
+   <div class="row"><select id="aiSubject"></select></div>
+   <div class="row"><input id="aiQ" placeholder="Tomar proshno likho…"><button id="aiAsk" class="primary">Ask AI</button></div>
+   <div class="row" id="aiSuggest"></div>
+   <p class="sub" id="aiAns" style="white-space:pre-wrap"></p></div>
+ </section>
  <section class="page" id="page-more">
   <h2>🚀 Study Hub</h2>
   <div class="card"><b>🧭 Guide — konta ki kajer jonno?</b>
@@ -301,6 +311,7 @@ This tracker is free for every student — if it helps you, share it with a frie
  <button data-page="home" class="active">🏠<br>Home</button>
  <button data-page="topics">📖<br>Topics</button>
  <button data-page="exams">🗓️<br>Exams</button>
+ <button data-page="ai">🤖<br>AI</button>
  <button data-page="more">🚀<br>Study Hub</button>
  <button data-page="profile">👤<br>Profile</button>
 </nav></div>
@@ -819,6 +830,26 @@ document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()
  w.classList.remove("go");void w.offsetWidth;w.classList.add("go");
  setTimeout(()=>{w.style.transition="none";w.classList.remove("go");
   requestAnimationFrame(()=>w.style.transition="")},600)}));
+
+
+// --- AI Teacher page: subject select, study-only guard
+function fillAiPage(){aiSubject.innerHTML=db.subjects.map(x=>`<option>${esc(x)}</option>`).join("");
+ aiPageLeft.textContent=db.plan==="pro"?"⭐ Pro: unlimited.":`Free: ${Math.max(0,5-aiQuota().count)} proshno baki ajke.`;
+ const sug={};db.subjects.forEach(sub=>{const t=db.topics.find(t=>t.subject===sub);
+  sug[sub]=t?["Explain: "+t.title,"MCQ dao: "+t.title,"Keyword chain: "+t.title]:["Chapter list dao","Important topic konta?"]});
+ const list=sug[aiSubject.value]||[];
+ aiSuggest.innerHTML=list.map(q=>`<button onclick="aiQ.value=this.textContent">${esc(q)}</button>`).join("")}
+aiSubject.onchange=fillAiPage;
+const OFFTOPIC=/\b(girlfriend|boyfriend|love|prem|movie|song|gaan|game|football|cricket|joke|funny|weather|news|politics|hack|password|free fire|pubg)\b/i;
+aiAsk.onclick=async()=>{const q=aiQ.value.trim(),sub=aiSubject.value;
+ if(!q){aiAns.textContent="Age proshno likho 🙂";return}
+ if(OFFTOPIC.test(q)){aiAns.textContent="🙏 Dukkho, ami sudhu porashona-r proshner uttor dite pari. "+sub+" niye proshno koro, bujhiye dibo.";return}
+ if(!aiUse()){aiAns.textContent="Ajker free 5ta proshno sesh. Pro nile unlimited ⭐";save();fillAiPage();return}
+ save();aiAsk.disabled=true;aiAns.textContent="Bhabchi… 🤔";
+ const prompt=`You are a friendly ${sub} teacher for a Bangladeshi HSC student. The student asks about ${sub}: "${q}". RULE: If the question is NOT about studying ${sub} or education, reply exactly: "🙏 Dukkho, ami sudhu porashona-r proshner uttor dite pari." Otherwise explain simply in easy English (Bangla words welcome) with one example and one memory trick. Max 160 words.`;
+ try{aiAns.textContent=await aiText(prompt)}catch{aiRefund();aiAns.textContent="Problem holo, proshno count hoyni. Abar try koro."}
+ aiAsk.disabled=false;fillAiPage()};
+const _re6=renderExtra;renderExtra=function(){_re6();fillAiPage()};
 
 if(session&&(session==="guest"||users[session])){showApp();checkReminders()}
 setInterval(()=>{if(db&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName))render()},60000);
