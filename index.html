@@ -851,6 +851,21 @@ aiAsk.onclick=async()=>{const q=aiQ.value.trim(),sub=aiSubject.value;
  aiAsk.disabled=false;fillAiPage()};
 const _re6=renderExtra;renderExtra=function(){_re6();fillAiPage()};
 
+
+// --- Creator Pro + registration list (this device)
+function isCreator(){const u=users[session];return session!=="guest"&&u&&/ahnaf/i.test(u.name+" "+session)}
+const _load2=load;load=function(){_load2();
+ if(isCreator()&&db.plan!=="pro"){db.plan="pro";save()}
+ let host=document.getElementById("adminCard");
+ if(isCreator()){if(!host){host=document.createElement("div");host.className="card";host.id="adminCard";
+   document.getElementById("page-profile").appendChild(host)}
+  const list=Object.entries(users);
+  host.innerHTML=`<b>👑 Creator Panel — Ahnaf Shahriar (Pro active ⭐)</b>
+   <p class="sub">Ei device-e registration kora user: ${list.length} jon. Onno device-er user dekhte cloud sync lagbe (Supabase) — tokhon sob registration ek jaygay dekhba.</p>`+
+   (list.length?list.map(([email,u])=>`<div class="row"><span style="flex:1">👤 ${esc(u.name)}</span><span class="sub">${esc(email)}</span></div>`).join("")
+   :'<p class="sub">Keu registration koreni ekhono.</p>')}
+ else if(host)host.remove()};
+
 if(session&&(session==="guest"||users[session])){showApp();checkReminders()}
 setInterval(()=>{if(db&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName))render()},60000);
 </script></body></html>
