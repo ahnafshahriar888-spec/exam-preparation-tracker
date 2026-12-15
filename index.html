@@ -75,9 +75,37 @@ background:rgba(15,23,42,.45);backdrop-filter:blur(2px);border-radius:18px;color
 .subjIcon{font-size:34px;display:inline-block;animation:floaty 3s ease-in-out infinite}
 @keyframes floaty{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){.subjIcon,.card,#streak{animation:none}}
+
+/* Monument-style bold redesign */
+body{background:
+ repeating-linear-gradient(115deg,transparent 0 46px,rgba(255,90,31,.05) 46px 47px),
+ var(--bg)}
+h1,h2,.big{font-family:'Archivo Black',Nunito,sans-serif;letter-spacing:-.5px;text-transform:uppercase}
+#auth{max-width:1100px;margin:0 auto;padding:0 16px 40px}
+.monuHero{position:relative;overflow:hidden;border-radius:0 0 28px 28px;margin:0 -16px 22px;padding:56px 28px 44px;
+ background:linear-gradient(105deg,#7a0d0d 0 52%,#ff5a1f 52.2% 100%);color:#fff3e2;
+ background-image:repeating-linear-gradient(115deg,transparent 0 44px,rgba(0,0,0,.14) 44px 45px),linear-gradient(105deg,#7a0d0d 0 52%,#ff5a1f 52.2% 100%)}
+.monuHero .mega{font-family:'Archivo Black',sans-serif;font-size:clamp(52px,11vw,124px);line-height:.92;text-transform:uppercase;letter-spacing:-2px}
+.monuHero .mega span{color:#14060a}
+.monuHero p{font-size:clamp(16px,2.4vw,21px);max-width:520px;font-weight:700}
+.monuArrow{font-size:clamp(40px,7vw,76px);font-weight:900;animation:arrowNudge 1.4s ease-in-out infinite;display:inline-block}
+@keyframes arrowNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(14px)}}
+.hero{background-image:repeating-linear-gradient(115deg,transparent 0 40px,rgba(0,0,0,.16) 40px 41px),linear-gradient(105deg,#7a0d0d 0 45%,#ff5a1f 45.2% 100%)!important;border-radius:24px}
+.hero .big{font-size:clamp(30px,6vw,52px);line-height:1;text-transform:uppercase}
+button.primary{background:linear-gradient(105deg,#c81e1e,#ff5a1f);text-transform:uppercase;letter-spacing:.4px}
+nav button.on{background:linear-gradient(105deg,#c81e1e,#ff5a1f)}
+#wipe{position:fixed;inset:0;z-index:60;pointer-events:none;background:linear-gradient(105deg,#7a0d0d 0 50%,#ff5a1f 50.2% 100%);
+ clip-path:polygon(0 0,0 0,-30% 100%,-30% 100%);transition:clip-path .55s cubic-bezier(.7,0,.2,1)}
+#wipe.go{clip-path:polygon(0 0,130% 0,100% 100%,0 100%)}
+@media(prefers-reduced-motion:reduce){.monuArrow{animation:none}#wipe{transition:none}}
 </style></head><body>
 
+<div id="wipe"></div>
 <div id="auth">
+ <div class="monuHero">
+  <div class="mega">Ready for<br><span>Exam</span> Day?<br>We are! <span class="monuArrow">➜</span></div>
+  <p>Streak, MCQ, AI coach ar chapter tracking — sob ek jaygay. Consistency matters more than temporary motivation.</p>
+ </div>
  <div class="authHero"><span class="logo">📚</span>
  <h1>Exam Preparation Tracker</h1>
  <p class="sub">Your exams, subjects, topics and study streak — in one student-friendly place.</p>
@@ -776,6 +804,14 @@ function renderSubjectCards(){let host=document.getElementById("subjectCards");
    <div style="opacity:.9">${done}/${ts.length} topics · ${pct}%</div>
    <div class="bar" style="background:rgba(255,255,255,.3)"><i style="width:${pct}%;background:#fff"></i></div></div>`}).join("")}
 const _re5=renderExtra;renderExtra=function(){_re5();renderSubjectCards()};
+
+
+// diagonal wipe on page change (Monument style)
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+ const w=document.getElementById("wipe");if(!w)return;
+ w.classList.remove("go");void w.offsetWidth;w.classList.add("go");
+ setTimeout(()=>{w.style.transition="none";w.classList.remove("go");
+  requestAnimationFrame(()=>w.style.transition="")},600)}));
 
 if(session&&(session==="guest"||users[session])){showApp();checkReminders()}
 setInterval(()=>{if(db&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName))render()},60000);
