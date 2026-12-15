@@ -176,6 +176,47 @@ section.page.active{animation:pageIn .35s ease both}
   <button class="danger" id="resetBtn">Reset my data</button></div>
   <p class="sub">Your data never leaves your device. Export a backup to move it to another phone or browser.</p>
  </section>
+
+ <section class="page" id="page-more">
+  <h2>🚀 More Tools</h2>
+  <div class="card"><b>📚 Chapter Templates</b>
+   <p class="sub">Add ready-made chapters for your subjects in one tap.</p>
+   <div class="row"><select id="tplSubject"></select><button id="tplBtn" class="primary">Add chapters</button></div>
+   <p class="sub" id="tplMsg"></p></div>
+  <div class="card"><b>📝 MCQ Practice</b>
+   <p class="sub">AI makes 5 MCQs from any topic. Counts toward your daily AI limit.</p>
+   <div class="row"><input id="mcqTopic" placeholder="Topic (e.g. Economics: Demand)"><button id="mcqBtn" class="primary">Start MCQ</button></div>
+   <div id="mcqBox"></div></div>
+  <div class="card"><b>🧠 AI Note Maker</b>
+   <p class="sub">Short note + keyword chain for any topic.</p>
+   <div class="row"><input id="noteTopic" placeholder="Topic (e.g. Flow Chart rules)"><button id="noteBtn" class="primary">Make note</button></div>
+   <p class="sub" id="noteOut" style="white-space:pre-wrap"></p></div>
+  <div class="card"><b>🔁 Revision Due</b><div id="revisionList"></div></div>
+  <div class="card"><b>📄 Past Paper Tracker</b>
+   <div class="row"><select id="ppSubject"></select></div><div class="row" id="ppYears"></div></div>
+  <div class="card"><b>🏆 Leaderboard</b><div id="leaderList"></div>
+   <div class="row"><input id="friendName" placeholder="Friend name"><input id="friendXp" type="number" placeholder="Friend XP"><button id="friendBtn">Add friend</button></div></div>
+  <div class="card"><b>🧊 Streak Freeze</b>
+   <p class="sub" id="freezeMsg"></p>
+   <div class="row"><button id="freezeBtn" class="primary">Use streak freeze</button></div></div>
+  <div class="card"><b>📊 Weekly Report Card</b>
+   <p class="sub">Make a shareable card of your week.</p>
+   <div class="row"><button id="reportBtn" class="primary">Create report card</button></div>
+   <div id="reportBox"></div></div>
+  <div class="card"><b>🔔 Reminders</b>
+   <p class="sub">Get a reminder before your streak breaks and before exams.</p>
+   <div class="row"><button id="remindBtn" class="primary">Turn on reminders</button><span class="sub" id="remindMsg"></span></div></div>
+  <div class="card"><b>☁️ Cloud Sync (Supabase)</b>
+   <p class="sub">Create a free project at supabase.com, run the SQL below in its SQL editor, then paste your project URL and anon key here.</p>
+   <p class="sub"><code>create table tracker_data(email text primary key, data jsonb); alter table tracker_data enable row level security; create policy "open" on tracker_data for all using(true) with check(true);</code></p>
+   <div class="row"><input id="sbUrl" placeholder="https://xxxx.supabase.co"><input id="sbKey" placeholder="Anon public key"></div>
+   <div class="row"><button id="sbSave" class="primary">Save &amp; test sync</button><button id="sbPush">⬆ Upload my data</button><button id="sbPull">⬇ Download my data</button></div>
+   <p class="sub" id="sbMsg"></p></div>
+  <div class="card"><b>💎 Upgrade to Pro (bKash)</b>
+   <p class="sub">Send Tk 99 to the creator's bKash (ask Ahnaf Shahriar for the number), then enter your transaction ID. Pro unlocks after verification.</p>
+   <div class="row"><input id="bkashTrx" placeholder="bKash Transaction ID"><button id="bkashBtn" class="primary">Submit</button></div>
+   <p class="sub" id="bkashMsg"></p></div>
+ </section>
 </div>
 <footer>Exam Preparation Tracker · Created by <b>Ahnaf Shahriar</b> · Notre Dame College, Dhaka<br>
 <button id="creatorBtn2">About the Creator</button> <a href="https://gamma.app/docs/-8653kwrj8mm5yox" target="_blank"><button>🌐 Creator's Portfolio</button></a></footer>
@@ -195,6 +236,7 @@ This tracker is free for every student — if it helps you, share it with a frie
  <button data-page="home" class="active">🏠<br>Home</button>
  <button data-page="topics">📖<br>Topics</button>
  <button data-page="exams">🗓️<br>Exams</button>
+ <button data-page="more">🚀<br>More</button>
  <button data-page="profile">👤<br>Profile</button>
 </nav></div>
 
@@ -449,6 +491,125 @@ const _check=checkin.onclick;checkin.onclick=()=>{_check();sndWin()};
 const _quest=questBtn.onclick;questBtn.onclick=()=>{_quest();sndWin()};
 const _auth=authBtn.onclick;authBtn.onclick=async()=>{await _auth();if(session)sndGood()};
 
-if(session&&(session==="guest"||users[session]))showApp();
+
+// --- More tools: templates, MCQ, notes, revision, past papers, leaderboard, freeze, report, reminders, cloud, bKash
+const TEMPLATES={
+"Bangla":["Aparichita","Bilashee","Amar Poth","Manob Kallayan","Masir Bazar","Bayanna'r Dingulo","Raincoat","Mahajagatik Golpo","Sirajuddaula","Lalon Shah","Bidrohi","Pratidan","Taharei Pore Mone","Padma","Ami Kingbodontir Kotha Bolchi","Nuruldiner Kotha Mone Pore Jay","Lok-Lokantor","Februrary 1969","Ami Shuneci Sedin","Shonibarer Chithi"],
+"English":["Unit 1: People and Institutions","Unit 2: Dreams","Unit 3: Environment","Unit 4: Human Relationships","Unit 5: Adolescence","Unit 6: Path to Higher Education","Unit 7: Human Rights","Unit 8: Environment and Nature","Grammar: Prepositions","Grammar: Right Form of Verbs","Writing: Paragraph","Writing: Letter/Application"],
+"ICT":["Chapter 1: Information & Communication Technology","Chapter 2: Communication Systems & Networking","Chapter 3: Number Systems & Digital Devices","Chapter 4: Web Design & HTML","Chapter 5: Programming Language","Chapter 6: Database Management"],
+"Economics":["Chapter 1: Introduction to Economics","Chapter 2: Consumer & Producer Behaviour","Chapter 3: Production, Cost & Revenue","Chapter 4: Market","Chapter 5: Labour Market","Chapter 6: Capital","Chapter 7: Organization of Market","Chapter 8: Overall Economic Activities","Chapter 9: Macroeconomics","Chapter 10: Money & Banking"],
+"Civics & Good Governance":["Chapter 1: Introduction to Civics","Chapter 2: Citizenship","Chapter 3: Law, Liberty & Equality","Chapter 4: E-Governance","Chapter 5: Rights & Duties","Chapter 6: Political Parties","Chapter 7: Leadership","Chapter 8: Electoral System","Chapter 9: Public Service","Chapter 10: Local Government"],
+"Logic":["Chapter 1: Introduction to Logic","Chapter 2: Logic & Language","Chapter 3: Definition & Division","Chapter 4: Proposition","Chapter 5: Inference","Chapter 6: Deduction","Chapter 7: Induction","Chapter 8: Fallacies"],
+"Geography":["Chapter 1: Physical Geography","Chapter 2: Earth Structure","Chapter 3: Climate","Chapter 4: Oceans","Chapter 5: Population","Chapter 6: Settlement","Chapter 7: Agriculture","Chapter 8: Industry","Chapter 9: Bangladesh Geography"],
+"Physics":["Chapter 1: Physical World & Measurement","Chapter 2: Vector","Chapter 3: Dynamics","Chapter 4: Newtonian Mechanics","Chapter 5: Work, Energy & Power","Chapter 6: Gravitation","Chapter 7: Periodic Motion","Chapter 8: Waves","Chapter 9: Ideal Gas","Chapter 10: Thermodynamics"],
+"Chemistry":["Chapter 1: Laboratory Safety","Chapter 2: Qualitative Chemistry","Chapter 3: Periodic Properties","Chapter 4: Chemical Change","Chapter 5: Organic Chemistry","Chapter 6: Quantitative Chemistry"],
+"Biology":["Chapter 1: Cell & Its Structure","Chapter 2: Cell Division","Chapter 3: Cell Chemistry","Chapter 4: Microorganisms","Chapter 5: Algae & Fungi","Chapter 6: Bryophyta","Chapter 7: Gymnosperms","Chapter 8: Tissue","Chapter 9: Plant Physiology","Chapter 10: Biotechnology"],
+"Higher Mathematics":["Chapter 1: Matrices & Determinants","Chapter 2: Vector","Chapter 3: Straight Lines","Chapter 4: Circle","Chapter 5: Permutation & Combination","Chapter 6: Trigonometric Ratios","Chapter 7: Differentiation","Chapter 8: Integration","Chapter 9: Dynamics","Chapter 10: Probability"],
+"Accounting":["Chapter 1: Introduction to Accounting","Chapter 2: Books of Accounts","Chapter 3: Bank Reconciliation","Chapter 4: Trial Balance","Chapter 5: Depreciation","Chapter 6: Financial Statements"],
+"History":["Chapter 1: Introduction to History","Chapter 2: Ancient Bengal","Chapter 3: Medieval Bengal","Chapter 4: British Rule","Chapter 5: Partition & Pakistan Period","Chapter 6: Liberation War 1971"],
+"Psychology":["Chapter 1: Introduction to Psychology","Chapter 2: Behaviour","Chapter 3: Learning","Chapter 4: Memory","Chapter 5: Intelligence","Chapter 6: Personality"]};
+function fillMore(){const subs=db.subjects.length?db.subjects:Object.keys(TEMPLATES);
+ [tplSubject,ppSubject].forEach(sel=>{const v=sel.value;sel.innerHTML=subs.map(x=>`<option>${esc(x)}</option>`).join("");if(subs.includes(v))sel.value=v});
+ const due=(db.revisions||[]).filter(r=>r.date<=today());
+ revisionList.innerHTML=due.length?due.map(r=>`<div class="row"><span>🔁 ${esc(r.title)}</span><button onclick="doneRevision('${esc(r.title).replaceAll("'","\\'")}')">Done ✅</button></div>`).join("")
+  :'<p class="sub">Nothing due. Finish the Revise stage and we will schedule 1, 3 and 7 day revisions.</p>';
+ const yrs=[2025,2024,2023,2022,2021,2020,2019];db.pastPapers=db.pastPapers||{};
+ ppYears.innerHTML=yrs.map(y=>{const k=ppSubject.value+" "+y,on=db.pastPapers[k];
+  return`<button class="${on?"on":""}" onclick="togglePaper('${esc(k).replaceAll("'","\\'")}')">${y} ${on?"✅":""}</button>`}).join("");
+ const rows=[{name:(users[session]?.name||"You")+" (You)",xp:db.xp},...(db.friends||[])].sort((a,b)=>b.xp-a.xp);
+ leaderList.innerHTML=rows.map((r,i)=>`<div class="row"><b>${["🥇","🥈","🥉"][i]||(i+1)+"."}</b><span style="flex:1">${esc(r.name)}</span><b>${r.xp} XP</b></div>`).join("");
+ freezeMsg.textContent=`You have ${db.freezes??1} streak freeze(s). Miss a day? Use one and your streak survives.`+(db.plan==="pro"?" ⭐ Pro: +1 freeze every week.":" Free: 1 freeze. Pro gets weekly freezes.");
+ sbUrl.value=db.sb?.url||"";sbKey.value=db.sb?.key||""}
+function doneRevision(t){db.revisions=db.revisions.filter(r=>!(r.title===t&&r.date<=today()));studyToday(15);save();sndGood()}
+function togglePaper(k){db.pastPapers[k]=!db.pastPapers[k];if(db.pastPapers[k])studyToday(20);save()}
+tplBtn.onclick=()=>{const sub=tplSubject.value,ch=TEMPLATES[sub];
+ if(!ch){tplMsg.textContent="No template for "+sub+" yet — add topics manually in Topics.";return}
+ if(!db.subjects.includes(sub))db.subjects.push(sub);
+ let added=0;ch.forEach(c=>{if(!db.topics.some(t=>t.subject===sub&&t.title===c)){db.topics.push({subject:sub,title:c,done:{},weak:false,note:""});added++}});
+ tplMsg.textContent=added?`Added ${added} chapters for ${sub} ✅`:"All chapters already added ✅";confetti();save()};
+ppSubject.onchange=fillMore;
+friendBtn.onclick=()=>{if(!friendName.value.trim()){alert("Type your friend's name.");return}
+ db.friends=db.friends||[];db.friends.push({name:friendName.value.trim(),xp:+friendXp.value||0});friendName.value="";friendXp.value="";save()};
+freezeBtn.onclick=()=>{if((db.freezes??1)<=0){alert("No streak freezes left. Pro members get a new freeze every week ⭐");return}
+ db.freezes=(db.freezes??1)-1;const y=new Date();y.setDate(y.getDate()-1);
+ const key=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+ if(!db.days.includes(key))db.days.push(key);save();confetti();alert("🧊 Streak freeze used — yesterday is covered. Study today to keep it going!")};
+remindBtn.onclick=async()=>{if(!("Notification" in window)){remindMsg.textContent="Notifications are not supported in this browser.";return}
+ const perm=await Notification.requestPermission();
+ remindMsg.textContent=perm==="granted"?"Reminders on ✅ We will nudge you when you open the app.":"Permission denied — enable notifications in browser settings.";
+ if(perm==="granted")new Notification("Exam Tracker 🔥",{body:"Reminders are on. Protect your streak today!"})};
+function checkReminders(){if(Notification?.permission!=="granted")return;
+ if(!db.days.includes(today()))new Notification("🔥 Streak at risk",{body:"Study one topic today to keep your streak alive."});
+ db.exams.forEach(e=>{const d=Math.ceil((new Date(e.at)-new Date())/864e5);
+  if([7,3,1,0].includes(d))new Notification("🗓️ Exam reminder",{body:e.name+(d===0?" is TODAY!":" in "+d+" day(s).")})})}
+reportBtn.onclick=()=>{const st=streaks(),done=db.topics.filter(t=>db.stages.every(s=>t.done[s])).length;
+ const c=document.createElement("canvas");c.width=900;c.height=900;const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,900,900);g.addColorStop(0,"#f59e0b");g.addColorStop(1,"#ef4444");x.fillStyle=g;x.fillRect(0,0,900,900);
+ x.fillStyle="#fff";x.textAlign="center";x.font="bold 54px Nunito,sans-serif";x.fillText("📚 My Study Week",450,130);
+ x.font="bold 40px Nunito,sans-serif";x.fillText(users[session]?.name||"Student",450,210);
+ x.font="34px Nunito,sans-serif";
+ x.fillText("🔥 "+st.cur+" day streak",450,330);x.fillText("⭐ "+db.xp+" XP · Level "+(Math.floor(db.xp/100)+1),450,410);
+ x.fillText("✅ "+done+" topics finished",450,490);x.fillText("🏅 "+document.querySelectorAll("#badges .chip").length+" badges in progress",450,570);
+ x.font="28px Nunito,sans-serif";x.fillText("Consistency matters more than temporary motivation.",450,720);
+ x.fillText("Exam Preparation Tracker by Ahnaf Shahriar",450,790);
+ const url=c.toDataURL("image/png");
+ reportBox.innerHTML=`<img src="${url}" style="width:100%;border-radius:16px;margin-top:10px">
+ <div class="row"><a href="${url}" download="my-study-week.png"><button class="primary">⬇ Download / Share</button></a></div>`;confetti()};
+async function aiText(prompt){const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)+"?model=openai");
+ if(!r.ok)throw 0;const t=(await r.text()).trim();if(!t)throw 0;return t}
+mcqBtn.onclick=async()=>{const topic=mcqTopic.value.trim();
+ if(!topic){mcqBox.innerHTML='<p class="sub">Type a topic first 🙂</p>';return}
+ if(!aiUse()){mcqBox.innerHTML='<p class="sub">Daily free AI limit reached. Pro = unlimited ⭐</p>';save();return}
+ save();mcqBtn.disabled=true;mcqBox.innerHTML='<p class="sub">Making your MCQs… 🤔</p>';
+ try{const t=await aiText(`Make 5 MCQs about "${topic}" for a Bangladeshi HSC student. Reply ONLY with a JSON array, no other text: [{"q":"question","options":["a","b","c","d"],"answer":0}] where answer is the index of the correct option.`);
+  const qs=JSON.parse(t.slice(t.indexOf("["),t.lastIndexOf("]")+1));let score=0,answered=0;
+  mcqBox.innerHTML=qs.map((q,i)=>`<div class="card"><b>${i+1}. ${esc(q.q)}</b><div class="row">${
+   q.options.map((o,j)=>`<button onclick="answerMcq(this,${j},${q.answer})">${esc(o)}</button>`).join("")}</div></div>`).join("")+'<p class="sub" id="mcqScore"></p>';
+  window._mcq={score:0,answered:0,total:qs.length}}
+ catch{aiRefund();save();mcqBox.innerHTML='<p class="sub">The free AI is busy right now. Your question was NOT counted — try again in a little while.</p>'}
+ mcqBtn.disabled=false};
+function answerMcq(btn,j,ans){const box=btn.parentElement;if(box.dataset.done)return;box.dataset.done=1;
+ btn.classList.add(j===ans?"on":"weak","on");if(j===ans){window._mcq.score++;sndGood()}else sndPop();
+ window._mcq.answered++;
+ if(window._mcq.answered===window._mcq.total){const sc=window._mcq.score;
+  mcqScore.textContent=`🎉 Score: ${sc}/${window._mcq.total} · +${sc*10} XP`;db.xp+=sc*10;studyToday(0);save();if(sc>=4)confetti()}}
+noteBtn.onclick=async()=>{const topic=noteTopic.value.trim();
+ if(!topic){noteOut.textContent="Type a topic first 🙂";return}
+ if(!aiUse()){noteOut.textContent="Daily free AI limit reached. Pro = unlimited ⭐";save();return}
+ save();noteBtn.disabled=true;noteOut.textContent="Making your note… 🤔";
+ try{noteOut.textContent=await aiText(`Make a short study note on "${topic}" for a Bangladeshi HSC student: key points in simple English, then a keyword chain with arrows to memorize it, then 3 likely exam questions. Max 200 words.`)}
+ catch{aiRefund();save();noteOut.textContent="The free AI is busy right now. Your question was NOT counted — try again in a little while."}
+ noteBtn.disabled=false};
+// revision scheduling when Revise stage completed
+const _tog2=tog;tog=function(i,s){const was=db.topics[i].done[s];_tog2(i,s);
+ if(!was&&s==="Revise"){db.revisions=db.revisions||[];
+  [1,3,7].forEach(d=>{const dt=new Date();dt.setDate(dt.getDate()+d);
+   db.revisions.push({title:db.topics[i].subject+": "+db.topics[i].title,
+   date:dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0")})});
+  save()}};
+// cloud sync
+async function sbFetch(method,body){const{url,key}=db.sb;
+ const r=await fetch(url.replace(/\/$/,"")+"/rest/v1/tracker_data"+(method==="GET"?"?email=eq."+encodeURIComponent(session):""),
+ {method,headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},
+ body:body?JSON.stringify(body):undefined});
+ if(!r.ok)throw new Error(await r.text());return method==="GET"?r.json():null}
+sbSave.onclick=async()=>{db.sb={url:sbUrl.value.trim(),key:sbKey.value.trim()};save();
+ if(!db.sb.url||!db.sb.key){sbMsg.textContent="Paste your Supabase URL and anon key first.";return}
+ sbMsg.textContent="Testing connection…";
+ try{await sbFetch("GET");sbMsg.textContent="Connected ✅ Now upload your data."}
+ catch(e){sbMsg.textContent="Could not connect. Check the URL/key and that you ran the SQL. ("+String(e.message).slice(0,120)+")"}};
+sbPush.onclick=async()=>{try{await sbFetch("POST",{email:session,data:db});sbMsg.textContent="Uploaded ✅ Your data is in the cloud."}
+ catch(e){sbMsg.textContent="Upload failed: "+String(e.message).slice(0,140)}};
+sbPull.onclick=async()=>{try{const rows=await sbFetch("GET");
+ if(!rows.length){sbMsg.textContent="No cloud data found for this account yet. Upload first.";return}
+ db={...blank(),...rows[0].data};save();sbMsg.textContent="Downloaded ✅ Welcome back!"}
+ catch(e){sbMsg.textContent="Download failed: "+String(e.message).slice(0,140)}};
+bkashBtn.onclick=()=>{const trx=bkashTrx.value.trim();
+ if(trx.length<6){bkashMsg.textContent="Enter your bKash Transaction ID.";return}
+ db.proRequest={trx,at:new Date().toISOString()};save();
+ bkashMsg.textContent="Submitted ✅ Ahnaf will verify your payment and unlock Pro. Keep your Transaction ID: "+trx};
+const _re2=renderExtra;renderExtra=function(){_re2();fillMore()};
+
+if(session&&(session==="guest"||users[session])){showApp();checkReminders()}
 setInterval(()=>{if(db&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName))render()},60000);
 </script></body></html>
