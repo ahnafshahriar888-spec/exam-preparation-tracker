@@ -10,7 +10,7 @@
 body.light{--bg:#f8fafc;--card:#fff;--line:#e2e8f0;--text:#0f172a;--muted:#64748b}
 body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--text);padding-bottom:84px}
 .wrap{max-width:960px;margin:auto;padding:16px}h1{font-family:Fredoka,Nunito,sans-serif;font-size:26px;margin:6px 0}h2{margin:22px 0 8px;font-size:19px}
-.sub{color:var(--muted);font-size:14px}.hero{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;border-radius:20px;padding:20px;margin:14px 0}
+.sub{color:var(--muted);font-size:14px}.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;border-radius:20px;padding:20px;margin:14px 0;transform-style:preserve-3d}
 .big{font-size:30px;font-weight:800;line-height:1.15}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
@@ -62,6 +62,9 @@ section.page.active{animation:pageIn .35s ease both}
 .bar i{transition:width .8s cubic-bezier(.22,1,.36,1)}
 .helpItem{padding:10px 0;border-bottom:1px solid var(--line)}.helpItem:last-child{border:0}
 #focusMode.rotated{transform:rotate(90deg);width:100vh;height:100vw;left:50%;top:50%;translate:-50% -50%}
+
+.card{transform-style:preserve-3d;will-change:transform}
+.stat b{text-shadow:0 4px 14px rgba(0,0,0,.25)}
 </style></head><body>
 
 <div id="auth">
@@ -98,7 +101,7 @@ section.page.active{animation:pageIn .35s ease both}
   <div class="card"><div class="row" style="margin:0"><img id="avatarImg" class="avatar" alt="Student photo" src="icon.svg">
    <span><b id="studentName" style="font-size:20px">Student</b><br><span class="sub" id="studentInfo">Add your details in Profile</span><br>
    <label class="sub">📷 Change photo <input id="photoInput" type="file" accept="image/*" hidden></label></span></div></div>
-  <div class="hero"><div>⏳ Next exam</div><div class="big" id="nextName">No exam added yet</div><div id="countdown">Add your first exam in the Exams tab.</div></div>
+  <div class="hero" id="hero3d"><canvas id="bg3d" style="position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none"></canvas><div style="position:relative"><div>⏳ Next exam</div><div class="big" id="nextName">No exam added yet</div><div id="countdown">Add your first exam in the Exams tab.</div></div></div>
   <div class="grid">
    <div class="card stat"><b id="streak">0 🔥</b><span class="sub">Day streak</span></div>
    <div class="card stat"><b id="bestStreak">0</b><span class="sub">Best streak</span></div>
@@ -186,17 +189,23 @@ section.page.active{animation:pageIn .35s ease both}
  </section>
 
  <section class="page" id="page-more">
-  <h2>🚀 More Tools</h2>
+  <h2>🚀 Study Hub</h2>
   <div class="card"><b>🧭 Guide — konta ki kajer jonno?</b>
    <div class="helpItem"><b>🏠 Home</b><br><span class="sub">Tomar dashboard: porer exam countdown, streak, XP, daily quest, AI coach, relaxation ar focus timer.</span></div>
    <div class="helpItem"><b>📖 Topics</b><br><span class="sub">Subject onujayi chapter/topic add kore Bujha → Mone Rakha → Practice → Revise stage tick dao. Weak topic alada mark koro.</span></div>
    <div class="helpItem"><b>🗓️ Exams</b><br><span class="sub">Exam-er date bosao, countdown auto dekhabe konta age.</span></div>
-   <div class="helpItem"><b>🚀 More</b><br><span class="sub">Chapter template, MCQ practice, AI note, revision reminder, past paper, leaderboard, streak freeze, report card, cloud sync.</span></div>
+   <div class="helpItem"><b>🚀 Study Hub</b><br><span class="sub">Chapter template, MCQ practice, AI note, revision reminder, past paper, leaderboard, streak freeze, report card, cloud sync.</span></div>
    <div class="helpItem"><b>👤 Profile</b><br><span class="sub">Tomar info, photo, group onujayi subject selection (3 main + 1 fourth), plan ar data backup.</span></div>
    <div class="helpItem"><b>🔥 Streak</b><br><span class="sub">Protidin ontoto ektu porlei streak barbe. Ekdin miss hole streak freeze diye bachao.</span></div>
    <div class="helpItem"><b>🤖 AI Coach / Ask AI</b><br><span class="sub">Coach bole ajke ki porba; Ask AI diye jekono topic bujhe nao. Free-te dine 10ta AI question.</span></div>
    <div class="row"><button id="tourBtn" class="primary">▶️ Start quick tour</button></div></div>
 
+  <div class="card"><b>✨ Gemini AI</b>
+   <p class="sub">Use Google Gemini for smarter AI Coach, Ask AI, MCQ and notes. Get a free key from Google AI Studio (aistudio.google.com), paste it here — it stays only in your browser, never in the public code.</p>
+   <div class="row"><input id="geminiKey" type="password" placeholder="Gemini API key"><button id="geminiSave" class="primary">Save key</button><button id="geminiTest">Test</button></div>
+   <p class="sub" id="geminiMsg"></p></div>
+  <div class="card"><b>📈 Your Week in Numbers</b><canvas id="weekChart" width="640" height="220" style="width:100%"></canvas>
+   <p class="sub" id="weekStats"></p></div>
   <div class="card"><b>📚 Chapter Templates</b>
    <p class="sub">Add ready-made chapters for your subjects in one tap.</p>
    <div class="row"><select id="tplSubject"></select><button id="tplBtn" class="primary">Add chapters</button></div>
@@ -254,7 +263,7 @@ This tracker is free for every student — if it helps you, share it with a frie
  <button data-page="home" class="active">🏠<br>Home</button>
  <button data-page="topics">📖<br>Topics</button>
  <button data-page="exams">🗓️<br>Exams</button>
- <button data-page="more">🚀<br>More</button>
+ <button data-page="more">🚀<br>Study Hub</button>
  <button data-page="profile">👤<br>Profile</button>
 </nav></div>
 
@@ -652,6 +661,63 @@ const _timerBtn=timerBtn.onclick;
 timerBtn.onclick=async()=>{const starting=!int;_timerBtn();
  if(starting){focusMode.classList.remove("hidden");focusQuote.textContent=QUOTES[new Date().getDate()%QUOTES.length];
   await goFullscreen(focusMode)}};
+
+
+// --- 3D hero (Three.js), tilt, Gemini, weekly chart
+(function(){const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+sc.onload=()=>{try{const c=bg3d,renderer=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true});
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,2,.1,100);cam.position.z=7;
+const geos=[new THREE.IcosahedronGeometry(.9,0),new THREE.TorusGeometry(.7,.28,12,24),new THREE.OctahedronGeometry(.8),new THREE.BoxGeometry(1,1,1)];
+const cols=[0xffffff,0xfde68a,0xbfdbfe,0xfbcfe8],meshes=geos.map((g,i)=>{
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:cols[i],roughness:.35,metalness:.15,transparent:true,opacity:.9}));
+ m.position.set(-3.4+i*2.3,(i%2?0.9:-0.9),0);scene.add(m);return m});
+scene.add(new THREE.AmbientLight(0xffffff,.85));
+const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(3,4,5);scene.add(dl);
+let mx=0,my=0;hero3d.addEventListener("pointermove",e=>{const r=hero3d.getBoundingClientRect();
+ mx=(e.clientX-r.left)/r.width-.5;my=(e.clientY-r.top)/r.height-.5});
+(function anim(t){requestAnimationFrame(anim);
+ const w=hero3d.clientWidth,h=hero3d.clientHeight;
+ if(c.width!==w*2){renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+ meshes.forEach((m,i)=>{m.rotation.x=t*.0006+i;m.rotation.y=t*.0008+i*2;
+  m.position.y=(i%2?0.9:-0.9)+Math.sin(t*.0016+i*1.7)*.28});
+ cam.position.x=mx*1.4;cam.position.y=-my*1.1;cam.lookAt(0,0,0);renderer.render(scene,cam)})(0)}catch{}};
+document.head.appendChild(sc)})();
+document.addEventListener("pointermove",e=>{const card=e.target.closest?.(".card");if(!card)return;
+ const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+ card.style.transform=`perspective(800px) rotateX(${-y*4}deg) rotateY(${x*4}deg) translateY(-2px)`});
+document.addEventListener("pointerout",e=>{const card=e.target.closest?.(".card");if(card)card.style.transform=""});
+// Gemini
+geminiSave.onclick=()=>{localStorage.setItem("etGeminiKey",geminiKey.value.trim());
+ geminiMsg.textContent=geminiKey.value.trim()?"Gemini key saved in your browser ✅ AI features will use Gemini now.":"Key removed — using free AI."};
+geminiKey.value=localStorage.getItem("etGeminiKey")||"";
+async function geminiText(prompt){const key=localStorage.getItem("etGeminiKey");if(!key)throw 0;
+ const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="+encodeURIComponent(key),
+ {method:"POST",headers:{"Content-Type":"application/json"},
+ body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+ if(!r.ok)throw 0;const j=await r.json();
+ const t=j.candidates?.[0]?.content?.parts?.map(p=>p.text).join("").trim();if(!t)throw 0;return t}
+geminiTest.onclick=async()=>{geminiMsg.textContent="Testing Gemini… 🤔";
+ try{geminiMsg.textContent="Gemini says: "+await geminiText("Say hello to a student in one short motivating sentence.")}
+ catch{geminiMsg.textContent="Gemini test failed — check the key. Free AI will be used instead."}};
+const _aiText=aiText;aiText=async function(prompt){try{return await geminiText(prompt)}catch{return _aiText(prompt)}};
+// coach/ask use aiText path via fetch override: route pollinations calls through Gemini first
+const _fetch=window.fetch.bind(window);
+window.fetch=async(url,opts)=>{if(typeof url==="string"&&url.startsWith("https://text.pollinations.ai/")&&localStorage.getItem("etGeminiKey")){
+ try{const prompt=decodeURIComponent(url.split("text.pollinations.ai/")[1].split("?")[0]);
+  const t=await geminiText(prompt);return new Response(t,{status:200})}catch{}}
+ return _fetch(url,opts)};
+// weekly chart
+function drawWeek(){const c=weekChart;if(!c)return;const x=c.getContext("2d");x.clearRect(0,0,640,220);
+ const names=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],mon=new Date();mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+ let active=0;names.forEach((n,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);
+  const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const on=db.days.includes(key);if(on)active++;
+  const h=on?150:36,bx=40+i*86;x.fillStyle=on?"#f97316":"#475569";
+  x.beginPath();x.roundRect(bx,180-h,52,h,10);x.fill();
+  x.fillStyle=getComputedStyle(document.body).getPropertyValue("--text");x.font="bold 17px Nunito";x.textAlign="center";
+  x.fillText(n,bx+26,208);x.fillText(on?"🔥":"·",bx+26,168-h)});
+ weekStats.textContent=`Active ${active}/7 days this week · ${db.xp} XP total · ${db.topics.length} topics tracked`}
+const _re3=renderExtra;renderExtra=function(){_re3();drawWeek()};
 
 if(session&&(session==="guest"||users[session])){showApp();checkReminders()}
 setInterval(()=>{if(db&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName))render()},60000);
