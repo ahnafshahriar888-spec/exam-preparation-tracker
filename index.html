@@ -853,7 +853,7 @@ const _re6=renderExtra;renderExtra=function(){_re6();fillAiPage()};
 
 
 // --- Creator Pro + registration list (this device)
-function isCreator(){const u=users[session];return session!=="guest"&&u&&/ahnaf/i.test(u.name+" "+session)}
+function isCreator(){const u=users[session];return session!=="guest"&&u&&session.toLowerCase()==="ahnafshahriar888@gmail.com"}
 const _load2=load;load=function(){_load2();
  if(isCreator()&&db.plan!=="pro"){db.plan="pro";save()}
  let host=document.getElementById("adminCard");
